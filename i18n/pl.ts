@@ -251,7 +251,12 @@ const pl: Translation = {
   regionBrush: "Pędzel",
   regionClear: "Wyczyść",
   regionDone: "Gotowe",
-  regionHint: "Lewy przycisk: malowanie · prawy: wymazywanie · kółko: powiększenie"
+  regionHint: "Lewy przycisk: malowanie · prawy: wymazywanie · kółko: powiększenie",
+  logoCrop: "Zapis logo",
+  logoCropX: "X: przytnij puste kolumny",
+  logoCropY: "Y: przytnij puste wiersze",
+  ttLogoCrop: "Przed zapisem przycina puste (w kolorze tła lub przezroczyste) kolumny i/lub wiersze wokół obrazu; z obiema opcjami zapisywany jest tylko sam obraz. Rozmiar trafia do nazwy pliku. Poziomo przycięcie wyrównuje się do granic bajtów (16 kolorów: 2, 4 kolory: 4, 2 kolory: 8 pikseli).",
+  logoCropEmpty: "Obraz nie ma pikseli innych niż tło, więc po przycięciu nic by nie zostało."
 };
 
 export default pl;

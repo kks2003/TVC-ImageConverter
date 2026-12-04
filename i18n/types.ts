@@ -250,4 +250,9 @@ export interface Translation {
   regionClear: string;
   regionDone: string;
   regionHint: string;
+  logoCrop: string;
+  logoCropX: string;
+  logoCropY: string;
+  ttLogoCrop: string;
+  logoCropEmpty: string;
 }

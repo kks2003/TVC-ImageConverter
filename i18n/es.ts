@@ -251,7 +251,12 @@ const es: Translation = {
   regionBrush: "Pincel",
   regionClear: "Borrar",
   regionDone: "Listo",
-  regionHint: "Botón izquierdo: pintar · derecho: borrar · rueda: zoom"
+  regionHint: "Botón izquierdo: pintar · derecho: borrar · rueda: zoom",
+  logoCrop: "Guardar logotipo",
+  logoCropX: "X: recortar columnas vacías",
+  logoCropY: "Y: recortar filas vacías",
+  ttLogoCrop: "Antes de guardar, recorta las columnas y/o filas vacías (del color de fondo o transparentes) alrededor de la imagen; con ambas se guarda solo la imagen. El tamaño se añade al nombre del archivo. En horizontal el recorte se ajusta a límites de byte (16 colores: 2, 4 colores: 4, 2 colores: 8 píxeles).",
+  logoCropEmpty: "La imagen no tiene píxeles distintos del fondo, así que no quedaría nada tras recortar."
 };
 
 export default es;

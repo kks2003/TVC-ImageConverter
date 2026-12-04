@@ -250,7 +250,12 @@ const en: Translation = {
   regionBrush: "Brush",
   regionClear: "Clear",
   regionDone: "Done",
-  regionHint: "Left button: paint · right button: erase · wheel: zoom"
+  regionHint: "Left button: paint · right button: erase · wheel: zoom",
+  logoCrop: "Logo save",
+  logoCropX: "X: trim empty columns",
+  logoCropY: "Y: trim empty rows",
+  ttLogoCrop: "Before saving, trims the empty (background-coloured or transparent) columns and/or rows around the image; with both, only the image itself is saved. The size goes into the file name. Horizontally the crop snaps to byte boundaries (16 colours: 2, 4 colours: 4, 2 colours: 8 pixels).",
+  logoCropEmpty: "The image has no pixels other than the background, so nothing would remain after trimming."
 };
 
 export default en;

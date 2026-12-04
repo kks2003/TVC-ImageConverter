@@ -252,7 +252,12 @@ const hu: Translation = {
   regionBrush: "Ecset",
   regionClear: "Törlés",
   regionDone: "Kész",
-  regionHint: "Bal gomb: festés · jobb gomb: törlés · görgő: nagyítás"
+  regionHint: "Bal gomb: festés · jobb gomb: törlés · görgő: nagyítás",
+  logoCrop: "Logó mentés",
+  logoCropX: "X: üres oszlopok levágása",
+  logoCropY: "Y: üres sorok levágása",
+  ttLogoCrop: "Mentés előtt levágja a kép körüli üres (háttérszínű vagy átlátszó) oszlopokat és/vagy sorokat; mindkettővel csak a kép kerül a fájlba. A méret a fájlnévbe kerül. Oldalirányban a vágás bájthatárra igazodik (16 szín: 2, 4 szín: 4, 2 szín: 8 pixel).",
+  logoCropEmpty: "A képen nincs a háttértől eltérő pixel, így levágás után nem maradna semmi."
 };
 
 export default hu;

@@ -21,6 +21,7 @@ import { findBestColors } from './services/autoTuner';
 import { runAutoTune, AUTO_TUNE_ABORTED } from './services/autoTuneClient';
 import { FIXED_PALETTE } from './services/palette';
 import { downloadBlob } from './utils/download';
+import { bytePixelAlign, cropPixels, findContentBox, nearestPaletteIndex } from './services/logoCrop';
 import { TVC_MODES, ERROR_DIFFUSION_METHODS, DEFAULT_ADJUSTMENTS } from './services/constants';
 import { useCompositionDrag } from './hooks/useCompositionDrag';
 import { renderCompositionPreview } from './services/composition';
@@ -146,6 +147,19 @@ const App: React.FC = () => {
   const [maskedPreviewUrl, setMaskedPreviewUrl] = useState<string | null>(null);
   const [compareMode, setCompareMode] = useState(false);
   const [showDitherGrid, setShowDitherGrid] = useState(false);
+  // "Logo save": trim empty columns (x) / rows (y) on export. An export
+  // preference, not an image setting, so it is kept per browser.
+  const [logoCrop, setLogoCrop] = useState<{ x: boolean; y: boolean }>(() => {
+    try { return { x: false, y: false, ...JSON.parse(localStorage.getItem('tvc-logo-crop') || '{}') }; }
+    catch { return { x: false, y: false }; }
+  });
+  const updateLogoCrop = (axis: 'x' | 'y', value: boolean) => {
+    setLogoCrop((prev) => {
+      const next = { ...prev, [axis]: value };
+      try { localStorage.setItem('tvc-logo-crop', JSON.stringify(next)); } catch { /* private mode etc. */ }
+      return next;
+    });
+  };
   // Region dithering: a painted mask over the result that gets its own method.
   const [regionPaint, setRegionPaint] = useState(false);
   const [regionDither, setRegionDither] = useState<DitherMethod>('none');
@@ -614,7 +628,7 @@ const App: React.FC = () => {
     handleAdjustmentChange(DEFAULT_ADJUSTMENTS);
   };
 
-  const generateFilename = (ext: string, ratio?: number) => {
+  const generateFilename = (ext: string, ratio?: number, size?: { w: number; h: number }) => {
     let suffix = '';
     if (settings.resolutionMode === 'tvc256k') {
       suffix = '_256k';
@@ -624,6 +638,10 @@ const App: React.FC = () => {
       suffix = '_4c';
     } else if (settings.outputMode === 'tvc-2') {
       suffix = '_2c';
+    }
+
+    if (size) {
+      suffix += `_${size.w}x${size.h}`;
     }
 
     if (ext === 'bmp' && settings.outputMode === 'tvc-16' && settings.resolutionMode !== 'tvc256k' && ratio !== undefined) {
@@ -823,48 +841,73 @@ const App: React.FC = () => {
     return pixelData;
   };
 
+  // The data to export, cropped when "logo save" is on. `size` is set when
+  // cropped (it goes into the file name); null means nothing to save.
+  const exportMode = (): TVCEditorMode => settings.resolutionMode === 'tvc256k' ? 'tvc256k' : settings.outputMode;
+  const prepareExport = (data: PixelData): { data: PixelData; mask: Uint8Array | null; size?: { w: number; h: number } } | null => {
+    const mask = transparencyMask && transparencyMask.length === data.indices.length ? transparencyMask : null;
+    if (!logoCrop.x && !logoCrop.y) return { data, mask };
+    const candidates = settings.selectedColors && settings.selectedColors.length > 0 ? settings.selectedColors : FIXED_PALETTE.map((_, i) => i);
+    const bg = nearestPaletteIndex(settings.backgroundColor, FIXED_PALETTE, candidates);
+    const box = findContentBox(data.indices, mask, data.width, data.height, bg, logoCrop.x, logoCrop.y, bytePixelAlign(exportMode()));
+    if (!box) return null;
+    return {
+      data: { ...data, width: box.w, height: box.h, indices: cropPixels(data.indices, data.width, box), rgba: cropPixels(data.rgba, data.width, box, 4) },
+      mask: mask ? cropPixels(mask, data.width, box) : null,
+      size: { w: box.w, h: box.h },
+    };
+  };
+  const getExport = async () => {
+    const data = await getProcessedDataForSaving();
+    if (!data) return null;
+    const prepared = prepareExport(data);
+    if (!prepared) alert(t.logoCropEmpty);
+    return prepared;
+  };
+
   const downloadBMP = async (ratio: number = 1) => {
-    const dataToSave = await getProcessedDataForSaving();
-    if (!dataToSave) return;
+    const ex = await getExport();
+    if (!ex) return;
 
     let blob: Blob;
     if (settings.resolutionMode === 'tvc256k') {
-      blob = encodeBMP4bpp(dataToSave.width, dataToSave.height, dataToSave.indices, transparencyMask);
+      blob = encodeBMP4bpp(ex.data.width, ex.data.height, ex.data.indices, ex.mask);
     } else {
-      blob = encodeBMP(dataToSave.width, dataToSave.height, dataToSave.rgba, ratio, transparencyMask);
+      blob = encodeBMP(ex.data.width, ex.data.height, ex.data.rgba, ratio, ex.mask);
     }
 
-    downloadBlob(blob, generateFilename('bmp', ratio));
+    downloadBlob(blob, generateFilename('bmp', ratio, ex.size));
   };
 
   // Raw TVC video-RAM dump. Shares the Pixel Editor's encoder so both export
   // paths produce identical bytes (incl. the transparency mask, 9th black).
-  const getBinData = (data: PixelData | null): Uint8Array | null => {
-    if (!data) return null;
-    const mode: TVCEditorMode = settings.resolutionMode === 'tvc256k' ? 'tvc256k' : settings.outputMode;
-    const mask = (mode === 'tvc-16' || mode === 'tvc256k') && transparencyMask && transparencyMask.length === data.indices.length
-      ? transparencyMask : null;
-    return encodeEditorBin(data.width, data.height, data.indices, mask, mode, settings.selectedColors);
+  const getBinData = (data: PixelData, mask: Uint8Array | null): Uint8Array => {
+    const mode = exportMode();
+    return encodeEditorBin(data.width, data.height, data.indices, mode === 'tvc-16' || mode === 'tvc256k' ? mask : null, mode, settings.selectedColors);
   };
 
   const downloadBin = async () => {
-    const dataToSave = await getProcessedDataForSaving();
-    const buffer = getBinData(dataToSave);
-    if (!buffer) return;
-
-    const blob = new Blob([buffer as any], { type: 'application/octet-stream' });
-    downloadBlob(blob, generateFilename('bin'));
+    const ex = await getExport();
+    if (!ex) return;
+    const blob = new Blob([getBinData(ex.data, ex.mask) as any], { type: 'application/octet-stream' });
+    downloadBlob(blob, generateFilename('bin', undefined, ex.size));
   };
 
   const downloadBinZX7 = async () => {
-    const dataToSave = await getProcessedDataForSaving();
-    const buffer = getBinData(dataToSave);
-    if (!buffer) return;
-
-    const compressed = compressZX7(buffer);
+    const ex = await getExport();
+    if (!ex) return;
+    const compressed = compressZX7(getBinData(ex.data, ex.mask));
     const blob = new Blob([compressed as any], { type: 'application/octet-stream' });
-    downloadBlob(blob, generateFilename('bin.zx7'));
+    downloadBlob(blob, generateFilename('bin.zx7', undefined, ex.size));
   };
+
+  // Size the export will have with the current logo-crop options (for the UI).
+  const logoCropSize = React.useMemo(() => {
+    if (!pixelData || (!logoCrop.x && !logoCrop.y)) return null;
+    const p = prepareExport(pixelData);
+    return p ? `${p.data.width}×${p.data.height}` : '–';
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pixelData, transparencyMask, logoCrop, settings.backgroundColor, settings.selectedColors, settings.outputMode, settings.resolutionMode]);
 
   const reset = () => {
     regionMaskRef.current = null;
@@ -1989,6 +2032,9 @@ const App: React.FC = () => {
                        onDownloadBmp={downloadBMP}
                        onDownloadBin={downloadBin}
                        onDownloadZx7={downloadBinZX7}
+                       logoCrop={logoCrop}
+                       onLogoCropChange={updateLogoCrop}
+                       logoCropSize={logoCropSize}
                      />
                   </div>
               </div>
@@ -2036,6 +2082,9 @@ const App: React.FC = () => {
                 onDownloadBmp={downloadBMP}
                 onDownloadBin={downloadBin}
                 onDownloadZx7={downloadBinZX7}
+                logoCrop={logoCrop}
+                onLogoCropChange={updateLogoCrop}
+                logoCropSize={logoCropSize}
               />
             </div>
           </div>
