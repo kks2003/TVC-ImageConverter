@@ -251,7 +251,12 @@ const sk: Translation = {
   regionBrush: "Štetec",
   regionClear: "Vymazať",
   regionDone: "Hotovo",
-  regionHint: "Ľavé tlačidlo: maľovanie · pravé: mazanie · koliesko: zoom"
+  regionHint: "Ľavé tlačidlo: maľovanie · pravé: mazanie · koliesko: zoom",
+  logoCrop: "Uloženie loga",
+  logoCropX: "X: orezať prázdne stĺpce",
+  logoCropY: "Y: orezať prázdne riadky",
+  ttLogoCrop: "Pred uložením oreže prázdne (vo farbe pozadia alebo priehľadné) stĺpce a/alebo riadky okolo obrázka; s oboma sa uloží iba samotný obrázok. Veľkosť sa pridá do názvu súboru. Vodorovne sa orezanie zarovná na hranice bajtov (16 farieb: 2, 4 farby: 4, 2 farby: 8 pixelov).",
+  logoCropEmpty: "Obrázok nemá iné pixely ako pozadie, po orezaní by nezostalo nič."
 };
 
 export default sk;

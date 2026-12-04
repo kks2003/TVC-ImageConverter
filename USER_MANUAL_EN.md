@@ -195,3 +195,6 @@ The **brush** button on the result preview lets you paint an area that gets its 
 
 ### 5.8. Installable app
 The online version (GitHub Pages) can be installed as an app from the browser's "Install" / "Add to Home screen" menu, and after opening it once it also starts without an internet connection.
+
+### 5.9. Logo save
+Two switches sit above the save buttons. **X** trims empty columns on the left and right of the image. **Y** trims empty rows at the top and bottom. With both on, only the image itself is saved, at its own size. Background-coloured pixels and pixels masked as transparent count as empty. The resulting size is shown next to the switches and goes into the file name (e.g. `logo_16c_96x40.bin`). The crop applies to BMP, BIN and ZX7 alike. Horizontally it snaps to byte boundaries (16 colours: 2, 4 colours: 4, 2 colours: 8 pixels), so every BIN row is whole bytes: a row is width/2 bytes in 16 colours, width/4 in 4 colours and width/8 in 2 colours. For logos, the **Contain** fit in the Composition panel works best. The browser remembers the setting.

@@ -251,7 +251,12 @@ const de: Translation = {
   regionBrush: "Pinsel",
   regionClear: "Löschen",
   regionDone: "Fertig",
-  regionHint: "Linke Taste: malen · rechte Taste: radieren · Mausrad: Zoom"
+  regionHint: "Linke Taste: malen · rechte Taste: radieren · Mausrad: Zoom",
+  logoCrop: "Logo speichern",
+  logoCropX: "X: leere Spalten abschneiden",
+  logoCropY: "Y: leere Zeilen abschneiden",
+  ttLogoCrop: "Schneidet vor dem Speichern die leeren (hintergrundfarbenen oder transparenten) Spalten und/oder Zeilen um das Bild ab; mit beiden wird nur das Bild selbst gespeichert. Die Größe kommt in den Dateinamen. Horizontal rastet der Zuschnitt an Bytegrenzen ein (16 Farben: 2, 4 Farben: 4, 2 Farben: 8 Pixel).",
+  logoCropEmpty: "Das Bild hat keine Pixel außer dem Hintergrund, nach dem Zuschneiden bliebe nichts übrig."
 };
 
 export default de;

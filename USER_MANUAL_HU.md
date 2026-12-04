@@ -205,3 +205,6 @@ Az eredmény előnézeten lévő **ecset** gombbal kijelölhet egy területet, a
 
 ### 5.8. Telepíthető alkalmazás
 Az online változat (GitHub Pages) a böngésző „Telepítés” / „Hozzáadás a kezdőképernyőhöz” menüjével alkalmazásként telepíthető, és egyszeri megnyitás után internet nélkül is elindul.
+
+### 5.9. Logó mentés
+A mentés gombok felett két kapcsoló található. **X:** levágja a kép bal és jobb oldaláról az üres oszlopokat. **Y:** levágja a kép tetejéről és aljáról az üres sorokat. Ha mindkettő be van kapcsolva, csak maga a kép kerül a fájlba, a saját méretében. Üresnek a háttérszínű és az átlátszóra maszkolt pixelek számítanak. A várható méret a kapcsolók mellett látható, és bekerül a fájlnévbe is (pl. `logo_16c_96x40.bin`). A vágás a BMP, BIN és ZX7 mentésre egyaránt vonatkozik. Oldalirányban a vágás bájthatárra igazodik (16 szín: 2, 4 szín: 4, 2 szín: 8 pixel), így a BIN fájl minden sora egész bájt: egy sor 16 színben szélesség/2, 4 színben szélesség/4, 2 színben szélesség/8 bájt. Logókhoz a Kompozíció panel **Teljes kép** illesztése ajánlott. A beállítást a böngésző megjegyzi.

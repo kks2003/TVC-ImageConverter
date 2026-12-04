@@ -251,7 +251,12 @@ const ro: Translation = {
   regionBrush: "Pensulă",
   regionClear: "Șterge",
   regionDone: "Gata",
-  regionHint: "Butonul stâng: pictează · dreptul: șterge · rotița: zoom"
+  regionHint: "Butonul stâng: pictează · dreptul: șterge · rotița: zoom",
+  logoCrop: "Salvare logo",
+  logoCropX: "X: decupează coloanele goale",
+  logoCropY: "Y: decupează rândurile goale",
+  ttLogoCrop: "Înainte de salvare decupează coloanele și/sau rândurile goale (de culoarea fundalului sau transparente) din jurul imaginii; cu ambele se salvează doar imaginea. Dimensiunea se adaugă în numele fișierului. Pe orizontală decuparea se aliniază la limitele de octet (16 culori: 2, 4 culori: 4, 2 culori: 8 pixeli).",
+  logoCropEmpty: "Imaginea nu are pixeli diferiți de fundal, după decupare nu ar rămâne nimic."
 };
 
 export default ro;
