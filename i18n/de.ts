@@ -108,10 +108,10 @@ const de: Translation = {
   editorScrollLeft: "Nach links scrollen (umlaufend)",
   editorScrollRight: "Nach rechts scrollen (umlaufend)",
   editorRecolorHint: "Neue Farbe für diesen Platz wählen:",
-  editorUnrecognizedFile: "Unbekannte oder nicht unterstützte BMP-Datei - es können nur eigene Exporte der App geöffnet werden (128×240/256×240/512×240 24bpp oder 256×240 4bpp).",
+  editorUnrecognizedFile: "Unbekanntes BMP: Nur unkomprimierte 4- oder 24-Bit-BMPs können geöffnet werden.",
   editorOpenError: "Datei konnte nicht gelesen werden.",
   editorBinSizeMismatchTitle: "Die Dateigröße entspricht keiner bekannten Auflösung genau.",
-  editorBinSizeMismatchHint: "Dateigröße: {size} Byte. Wähle, als welche Auflösung sie interpretiert werden soll (beste Vermutung ist vorausgewählt):",
+  editorBinSizeMismatchHint: "Dateigröße: {size} Bytes. Wähle den Modus und die Bildgröße (beste Schätzung vorausgefüllt):",
   editorLoad: "Laden",
   ditherAmount: "Fehlerdiffusionsmenge",
   noiseLevel: "Rauschpegel",
@@ -256,7 +256,16 @@ const de: Translation = {
   logoCropX: "X: leere Spalten abschneiden",
   logoCropY: "Y: leere Zeilen abschneiden",
   ttLogoCrop: "Schneidet vor dem Speichern die leeren (hintergrundfarbenen oder transparenten) Spalten und/oder Zeilen um das Bild ab; mit beiden wird nur das Bild selbst gespeichert. Die Größe kommt in den Dateinamen. Horizontal rastet der Zuschnitt an Bytegrenzen ein (16 Farben: 2, 4 Farben: 4, 2 Farben: 8 Pixel).",
-  logoCropEmpty: "Das Bild hat keine Pixel außer dem Hintergrund, nach dem Zuschneiden bliebe nichts übrig."
+  logoCropEmpty: "Das Bild hat keine Pixel außer dem Hintergrund, nach dem Zuschneiden bliebe nichts übrig.",
+  editorBinWidth: "Breite",
+  editorBinHeight: "Höhe",
+  editorBinNeeded: "Diese Größe braucht {need} Bytes:",
+  editorBinExact: "passt genau zur Datei.",
+  editorBinExtra: "die Datei ist {n} Bytes länger, der Rest wird ignoriert.",
+  editorBinMissing: "die Datei ist {n} Bytes kürzer, der fehlende Teil bleibt leer.",
+  editorBmpPickerTitle: "Bildgröße: {w}×{h}. In welchem Modus öffnen?",
+  editorBmpDoubled: "Mit 2:1-Pixeln gespeichert (jedes TVC-Pixel ist 2 BMP-Pixel breit)",
+  editorBmpResult: "Im Editor: {w}×{h} TVC-Pixel"
 };
 
 export default de;

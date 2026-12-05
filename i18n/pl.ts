@@ -108,10 +108,10 @@ const pl: Translation = {
   editorScrollLeft: "Przewiń w lewo (zawija się)",
   editorScrollRight: "Przewiń w prawo (zawija się)",
   editorRecolorHint: "Wybierz nowy kolor dla tego miejsca:",
-  editorUnrecognizedFile: "Nierozpoznany lub nieobsługiwany plik BMP - można otwierać tylko własne eksporty aplikacji (128×240/256×240/512×240 24bpp lub 256×240 4bpp).",
+  editorUnrecognizedFile: "Nierozpoznany BMP: można otworzyć tylko nieskompresowane pliki BMP 4- lub 24-bitowe.",
   editorOpenError: "Nie udało się odczytać pliku.",
   editorBinSizeMismatchTitle: "Rozmiar pliku nie odpowiada dokładnie żadnej znanej rozdzielczości.",
-  editorBinSizeMismatchHint: "Rozmiar pliku: {size} bajtów. Wybierz, jako którą rozdzielczość go zinterpretować (najlepsza propozycja jest już wybrana):",
+  editorBinSizeMismatchHint: "Rozmiar pliku: {size} bajtów. Wybierz tryb i rozmiar obrazu (najlepsze przypuszczenie wypełnione):",
   editorLoad: "Wczytaj",
   ditherAmount: "Ilość dyfuzji błędu",
   noiseLevel: "Poziom hałasu",
@@ -256,7 +256,16 @@ const pl: Translation = {
   logoCropX: "X: przytnij puste kolumny",
   logoCropY: "Y: przytnij puste wiersze",
   ttLogoCrop: "Przed zapisem przycina puste (w kolorze tła lub przezroczyste) kolumny i/lub wiersze wokół obrazu; z obiema opcjami zapisywany jest tylko sam obraz. Rozmiar trafia do nazwy pliku. Poziomo przycięcie wyrównuje się do granic bajtów (16 kolorów: 2, 4 kolory: 4, 2 kolory: 8 pikseli).",
-  logoCropEmpty: "Obraz nie ma pikseli innych niż tło, więc po przycięciu nic by nie zostało."
+  logoCropEmpty: "Obraz nie ma pikseli innych niż tło, więc po przycięciu nic by nie zostało.",
+  editorBinWidth: "Szerokość",
+  editorBinHeight: "Wysokość",
+  editorBinNeeded: "Ten rozmiar wymaga {need} bajtów:",
+  editorBinExact: "dokładnie pasuje do pliku.",
+  editorBinExtra: "plik jest dłuższy o {n} bajtów, reszta zostanie pominięta.",
+  editorBinMissing: "plik jest krótszy o {n} bajtów, brakująca część pozostanie pusta.",
+  editorBmpPickerTitle: "Rozmiar obrazu: {w}×{h}. W jakim trybie otworzyć?",
+  editorBmpDoubled: "Zapisano z pikselami 2:1 (każdy piksel TVC ma 2 piksele BMP szerokości)",
+  editorBmpResult: "W edytorze: {w}×{h} pikseli TVC"
 };
 
 export default pl;

@@ -108,10 +108,10 @@ const sk: Translation = {
   editorScrollLeft: "Posun doľava (obtáča sa)",
   editorScrollRight: "Posun doprava (obtáča sa)",
   editorRecolorHint: "Vyber novú farbu pre toto miesto:",
-  editorUnrecognizedFile: "Nerozpoznaný alebo nepodporovaný súbor BMP - otvárať sa dajú len vlastné exporty aplikácie (128×240/256×240/512×240 24bpp alebo 256×240 4bpp).",
+  editorUnrecognizedFile: "Neznámy BMP: otvoriť možno iba nekomprimované 4- alebo 24-bitové BMP.",
   editorOpenError: "Súbor sa nepodarilo prečítať.",
   editorBinSizeMismatchTitle: "Veľkosť súboru presne nezodpovedá žiadnemu známemu rozlíšeniu.",
-  editorBinSizeMismatchHint: "Veľkosť súboru: {size} bajtov. Vyber, ako ktoré rozlíšenie ho interpretovať (najlepší odhad je predvybraný):",
+  editorBinSizeMismatchHint: "Veľkosť súboru: {size} bajtov. Vyber režim a veľkosť obrázka (najlepší odhad je predvyplnený):",
   editorLoad: "Načítať",
   ditherAmount: "Množstvo difúzie chyby",
   noiseLevel: "Úroveň šumu",
@@ -256,7 +256,16 @@ const sk: Translation = {
   logoCropX: "X: orezať prázdne stĺpce",
   logoCropY: "Y: orezať prázdne riadky",
   ttLogoCrop: "Pred uložením oreže prázdne (vo farbe pozadia alebo priehľadné) stĺpce a/alebo riadky okolo obrázka; s oboma sa uloží iba samotný obrázok. Veľkosť sa pridá do názvu súboru. Vodorovne sa orezanie zarovná na hranice bajtov (16 farieb: 2, 4 farby: 4, 2 farby: 8 pixelov).",
-  logoCropEmpty: "Obrázok nemá iné pixely ako pozadie, po orezaní by nezostalo nič."
+  logoCropEmpty: "Obrázok nemá iné pixely ako pozadie, po orezaní by nezostalo nič.",
+  editorBinWidth: "Šírka",
+  editorBinHeight: "Výška",
+  editorBinNeeded: "Táto veľkosť potrebuje {need} bajtov:",
+  editorBinExact: "presne zodpovedá súboru.",
+  editorBinExtra: "súbor je o {n} bajtov dlhší, zvyšok sa ignoruje.",
+  editorBinMissing: "súbor je o {n} bajtov kratší, chýbajúca časť zostane prázdna.",
+  editorBmpPickerTitle: "Veľkosť obrázka: {w}×{h}. V akom režime ho otvoriť?",
+  editorBmpDoubled: "Uložené s pixelmi 2:1 (každý pixel TVC má šírku 2 pixelov BMP)",
+  editorBmpResult: "V editore: {w}×{h} pixelov TVC"
 };
 
 export default sk;

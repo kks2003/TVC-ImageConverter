@@ -255,4 +255,13 @@ export interface Translation {
   logoCropY: string;
   ttLogoCrop: string;
   logoCropEmpty: string;
+  editorBinWidth: string;
+  editorBinHeight: string;
+  editorBinNeeded: string;
+  editorBinExact: string;
+  editorBinExtra: string;
+  editorBinMissing: string;
+  editorBmpPickerTitle: string;
+  editorBmpDoubled: string;
+  editorBmpResult: string;
 }
