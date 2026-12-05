@@ -1108,19 +1108,21 @@ const App: React.FC = () => {
 
       <main className="max-w-7xl mx-auto px-4 pb-4 pt-[3px] md:px-8 md:pb-8 md:pt-[3px]">
         {state === ProcessingState.IDLE && (
-          <div className="max-w-2xl mx-auto mt-12 md:mt-24 text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <div className="max-w-2xl lg:max-w-6xl mx-auto mt-12 md:mt-24 text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="mb-8 inline-flex p-4 rounded-full bg-blue-500/10 border border-blue-500/20">
               <ImageIcon className="text-blue-500" size={48} />
             </div>
             <h2 className="text-4xl font-extrabold text-white mb-4 leading-tight" dangerouslySetInnerHTML={{ __html: t.introTitle }}></h2>
-            <p className="text-slate-400 text-lg mb-10 leading-relaxed" dangerouslySetInnerHTML={{ __html: t.introDesc }}></p>
-            
+            <p className="text-slate-400 text-lg mb-10 leading-relaxed max-w-2xl mx-auto" dangerouslySetInnerHTML={{ __html: t.introDesc }}></p>
+
+            {/* Converter and Pixel Editor: stacked on small screens, side by side on large ones */}
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-stretch" data-testid="start-boxes">
             <div 
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`group relative cursor-pointer border-2 border-dashed rounded-2xl p-12 transition-all duration-300 shadow-2xl ${isDragOver ? 'border-blue-500 bg-blue-500/10 scale-[1.02]' : 'border-slate-700 hover:border-blue-500/50 hover:bg-slate-900/40'}`}
+              className={`group relative cursor-pointer border-2 border-dashed rounded-2xl p-12 lg:flex lg:flex-col lg:justify-center transition-all duration-300 shadow-2xl ${isDragOver ? 'border-blue-500 bg-blue-500/10 scale-[1.02]' : 'border-slate-700 hover:border-blue-500/50 hover:bg-slate-900/40'}`}
               title={t.ttSelectImage}
             >
               <input type="file" ref={fileInputRef} onChange={handleFileUpload} className="hidden" accept="image/*" />
@@ -1150,12 +1152,12 @@ const App: React.FC = () => {
               </div>
             </div>
             {/* Or: go straight to the Pixel Editor */}
-            <div className="flex items-center gap-4 my-8 text-xs uppercase tracking-widest text-slate-600">
-              <div className="flex-1 h-px bg-slate-800" />
+            <div className="flex lg:flex-col items-center gap-4 my-8 lg:my-0 lg:mx-6 text-xs uppercase tracking-widest text-slate-600">
+              <div className="flex-1 h-px lg:h-auto lg:w-px bg-slate-800" />
               <span>{t.orDivider}</span>
-              <div className="flex-1 h-px bg-slate-800" />
+              <div className="flex-1 h-px lg:h-auto lg:w-px bg-slate-800" />
             </div>
-            <div className="rounded-2xl border border-slate-700/80 bg-slate-900/60 p-6 text-left shadow-xl" data-testid="editor-card">
+            <div className="rounded-2xl border border-slate-700/80 bg-slate-900/60 p-6 text-left shadow-xl lg:flex lg:flex-col lg:justify-center" data-testid="editor-card">
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 shrink-0 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
                   <Pencil className="text-emerald-400" size={22} />
@@ -1195,6 +1197,7 @@ const App: React.FC = () => {
                   </button>
                 ))}
               </div>
+            </div>
             </div>
           </div>
         )}
