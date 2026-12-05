@@ -270,7 +270,8 @@ const ru: Translation = {
   editorCardTitle: "Пиксельный редактор",
   editorCardDesc: "Рисуйте прямо пикселями TVC или продолжайте редактировать ранее сохранённое изображение.",
   editorOpenFile: "Открыть файл для редактирования (BMP, BIN, ZX7)",
-  editorNewBlank: "Новое пустое изображение"
+  editorNewBlank: "Новое пустое изображение",
+  sourceOnGithub: "Исходный код на GitHub"
 };
 
 export default ru;

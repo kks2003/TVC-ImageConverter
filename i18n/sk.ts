@@ -270,7 +270,8 @@ const sk: Translation = {
   editorCardTitle: "Pixelový editor",
   editorCardDesc: "Kresli priamo pixelmi TVC alebo pokračuj v úprave skôr uloženého obrázka.",
   editorOpenFile: "Otvoriť súbor na úpravu (BMP, BIN, ZX7)",
-  editorNewBlank: "Nový prázdny obrázok"
+  editorNewBlank: "Nový prázdny obrázok",
+  sourceOnGithub: "Zdrojový kód na GitHube"
 };
 
 export default sk;

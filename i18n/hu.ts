@@ -271,7 +271,8 @@ const hu: Translation = {
   editorCardTitle: "Pixel Szerkesztő",
   editorCardDesc: "Rajzolj közvetlenül TVC pixelekkel, vagy folytasd egy korábban mentett kép szerkesztését.",
   editorOpenFile: "Fájl megnyitása szerkesztésre (BMP, BIN, ZX7)",
-  editorNewBlank: "Új üres kép"
+  editorNewBlank: "Új üres kép",
+  sourceOnGithub: "Forráskód a GitHubon"
 };
 
 export default hu;

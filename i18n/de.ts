@@ -270,7 +270,8 @@ const de: Translation = {
   editorCardTitle: "Pixel-Editor",
   editorCardDesc: "Zeichne direkt mit TVC-Pixeln oder bearbeite ein früher gespeichertes Bild weiter.",
   editorOpenFile: "Datei zum Bearbeiten öffnen (BMP, BIN, ZX7)",
-  editorNewBlank: "Neues leeres Bild"
+  editorNewBlank: "Neues leeres Bild",
+  sourceOnGithub: "Quellcode auf GitHub"
 };
 
 export default de;
