@@ -108,7 +108,7 @@ const de: Translation = {
   editorScrollLeft: "Nach links scrollen (umlaufend)",
   editorScrollRight: "Nach rechts scrollen (umlaufend)",
   editorRecolorHint: "Neue Farbe für diesen Platz wählen:",
-  editorUnrecognizedFile: "Unbekannte oder nicht unterstützte BMP-Datei - es können nur eigene Exporte der App geöffnet werden (128×240/256×240/512×240 24bpp oder 256×240 4bpp).",
+  editorUnrecognizedFile: "Unbekanntes BMP: Nur unkomprimierte 4- oder 24-Bit-BMPs können geöffnet werden.",
   editorOpenError: "Datei konnte nicht gelesen werden.",
   editorBinSizeMismatchTitle: "Die Dateigröße entspricht keiner bekannten Auflösung genau.",
   editorBinSizeMismatchHint: "Dateigröße: {size} Bytes. Wähle den Modus und die Bildgröße (beste Schätzung vorausgefüllt):",
@@ -262,7 +262,10 @@ const de: Translation = {
   editorBinNeeded: "Diese Größe braucht {need} Bytes:",
   editorBinExact: "passt genau zur Datei.",
   editorBinExtra: "die Datei ist {n} Bytes länger, der Rest wird ignoriert.",
-  editorBinMissing: "die Datei ist {n} Bytes kürzer, der fehlende Teil bleibt leer."
+  editorBinMissing: "die Datei ist {n} Bytes kürzer, der fehlende Teil bleibt leer.",
+  editorBmpPickerTitle: "Bildgröße: {w}×{h}. In welchem Modus öffnen?",
+  editorBmpDoubled: "Mit 2:1-Pixeln gespeichert (jedes TVC-Pixel ist 2 BMP-Pixel breit)",
+  editorBmpResult: "Im Editor: {w}×{h} TVC-Pixel"
 };
 
 export default de;

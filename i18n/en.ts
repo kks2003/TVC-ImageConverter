@@ -107,7 +107,7 @@ const en: Translation = {
   editorScrollLeft: "Scroll left (wraps around)",
   editorScrollRight: "Scroll right (wraps around)",
   editorRecolorHint: "Pick a new color for this slot:",
-  editorUnrecognizedFile: "Unrecognized or unsupported BMP file - only this app's own exports can be opened (128×240/256×240/512×240 24bpp, or 256×240 4bpp).",
+  editorUnrecognizedFile: "Unrecognized BMP: only uncompressed 4-bit or 24-bit BMPs can be opened.",
   editorOpenError: "Could not read the file.",
   editorBinSizeMismatchTitle: "The file's size doesn't exactly match any known resolution.",
   editorBinSizeMismatchHint: "File size: {size} bytes. Choose the mode and the image size (best guess pre-filled):",
@@ -261,7 +261,10 @@ const en: Translation = {
   editorBinNeeded: "This size needs {need} bytes:",
   editorBinExact: "matches the file exactly.",
   editorBinExtra: "the file is {n} bytes longer, the rest is ignored.",
-  editorBinMissing: "the file is {n} bytes shorter, the missing part stays empty."
+  editorBinMissing: "the file is {n} bytes shorter, the missing part stays empty.",
+  editorBmpPickerTitle: "Image size: {w}×{h}. Which mode should it open as?",
+  editorBmpDoubled: "Saved with 2:1 pixels (every TVC pixel is 2 BMP pixels wide)",
+  editorBmpResult: "In the editor: {w}×{h} TVC pixels"
 };
 
 export default en;

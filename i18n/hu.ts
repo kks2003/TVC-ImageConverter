@@ -107,7 +107,7 @@ const hu: Translation = {
   editorScrollLeft: "Görgetés balra (körbeér)",
   editorScrollRight: "Görgetés jobbra (körbeér)",
   editorRecolorHint: "Válassz új színt ehhez a helyhez:",
-  editorUnrecognizedFile: "Ismeretlen vagy nem támogatott BMP fájl - csak az app saját exportjai nyithatók meg (128×240/256×240/512×240, 24bpp, vagy 256×240 4bpp).",
+  editorUnrecognizedFile: "Ismeretlen BMP: csak tömörítetlen 4 vagy 24 bites BMP nyitható meg.",
   editorOpenError: "Nem sikerült beolvasni a fájlt.",
   editorBinSizeMismatchTitle: "A fájl mérete nem egyezik pontosan egyik ismert felbontással sem.",
   editorBinSizeMismatchHint: "Fájlméret: {size} bájt. Válaszd ki a módot és a kép méretét (a legjobb tipp előre kitöltve):",
@@ -263,7 +263,10 @@ const hu: Translation = {
   editorBinNeeded: "Ehhez a mérethez {need} bájt kell:",
   editorBinExact: "pontosan egyezik a fájllal.",
   editorBinExtra: "a fájl {n} bájttal hosszabb, a vége kimarad.",
-  editorBinMissing: "a fájl {n} bájttal rövidebb, a hiányzó rész üres marad."
+  editorBinMissing: "a fájl {n} bájttal rövidebb, a hiányzó rész üres marad.",
+  editorBmpPickerTitle: "A kép mérete: {w}×{h}. Melyik módként nyissam meg?",
+  editorBmpDoubled: "2:1 pixelekkel mentve (minden TVC pixel 2 BMP pixel széles)",
+  editorBmpResult: "A szerkesztőben: {w}×{h} TVC pixel"
 };
 
 export default hu;

@@ -108,7 +108,7 @@ const es: Translation = {
   editorScrollLeft: "Desplazar izquierda (da la vuelta)",
   editorScrollRight: "Desplazar derecha (da la vuelta)",
   editorRecolorHint: "Elige un nuevo color para esta posición:",
-  editorUnrecognizedFile: "Archivo BMP no reconocido o no compatible - solo se pueden abrir las exportaciones propias de la app (128×240/256×240/512×240 24bpp, o 256×240 4bpp).",
+  editorUnrecognizedFile: "BMP no reconocido: solo se pueden abrir BMP sin comprimir de 4 o 24 bits.",
   editorOpenError: "No se pudo leer el archivo.",
   editorBinSizeMismatchTitle: "El tamaño del archivo no coincide exactamente con ninguna resolución conocida.",
   editorBinSizeMismatchHint: "Tamaño del archivo: {size} bytes. Elige el modo y el tamaño de la imagen (mejor estimación ya rellenada):",
@@ -262,7 +262,10 @@ const es: Translation = {
   editorBinNeeded: "Este tamaño necesita {need} bytes:",
   editorBinExact: "coincide exactamente con el archivo.",
   editorBinExtra: "el archivo tiene {n} bytes más, el resto se ignora.",
-  editorBinMissing: "el archivo tiene {n} bytes menos, la parte que falta queda vacía."
+  editorBinMissing: "el archivo tiene {n} bytes menos, la parte que falta queda vacía.",
+  editorBmpPickerTitle: "Tamaño de la imagen: {w}×{h}. ¿En qué modo abrirla?",
+  editorBmpDoubled: "Guardado con píxeles 2:1 (cada píxel TVC mide 2 píxeles BMP de ancho)",
+  editorBmpResult: "En el editor: {w}×{h} píxeles TVC"
 };
 
 export default es;

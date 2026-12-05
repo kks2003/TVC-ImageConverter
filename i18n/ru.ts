@@ -108,7 +108,7 @@ const ru: Translation = {
   editorScrollLeft: "Прокрутка влево (с заворотом)",
   editorScrollRight: "Прокрутка вправо (с заворотом)",
   editorRecolorHint: "Выберите новый цвет для этого места:",
-  editorUnrecognizedFile: "Нераспознанный или неподдерживаемый файл BMP - можно открывать только собственные экспортированные файлы приложения (128×240/256×240/512×240 24bpp или 256×240 4bpp).",
+  editorUnrecognizedFile: "Неизвестный BMP: можно открыть только несжатые 4- или 24-битные BMP.",
   editorOpenError: "Не удалось прочитать файл.",
   editorBinSizeMismatchTitle: "Размер файла точно не соответствует ни одному известному разрешению.",
   editorBinSizeMismatchHint: "Размер файла: {size} байт. Выберите режим и размер изображения (лучшее предположение уже заполнено):",
@@ -262,7 +262,10 @@ const ru: Translation = {
   editorBinNeeded: "Для этого размера нужно {need} байт:",
   editorBinExact: "точно совпадает с файлом.",
   editorBinExtra: "файл длиннее на {n} байт, остаток игнорируется.",
-  editorBinMissing: "файл короче на {n} байт, недостающая часть останется пустой."
+  editorBinMissing: "файл короче на {n} байт, недостающая часть останется пустой.",
+  editorBmpPickerTitle: "Размер изображения: {w}×{h}. В каком режиме открыть?",
+  editorBmpDoubled: "Сохранено с пикселями 2:1 (каждый пиксель TVC шириной 2 пикселя BMP)",
+  editorBmpResult: "В редакторе: {w}×{h} пикселей TVC"
 };
 
 export default ru;

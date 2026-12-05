@@ -350,6 +350,106 @@ export const decodeTVCBmp = (buffer: ArrayBuffer, palette: string[], modeHint?: 
   return null;
 };
 
+export interface BmpInfo { width: number; height: number; bpp: number; topDown: boolean; dataOffset: number }
+
+// Size and format from a BMP header, or null if it isn't an uncompressed
+// 4- or 24-bit BMP.
+export const readBmpInfo = (buffer: ArrayBuffer): BmpInfo | null => {
+  if (buffer.byteLength < 54) return null;
+  const v = new DataView(buffer);
+  if (v.getUint8(0) !== 0x42 || v.getUint8(1) !== 0x4D) return null;
+  const bpp = v.getUint16(28, true);
+  const compression = v.getUint32(30, true);
+  const width = v.getInt32(18, true), rawH = v.getInt32(22, true);
+  if ((bpp !== 4 && bpp !== 24) || compression !== 0 || width <= 0 || rawH === 0) return null;
+  return { width, height: Math.abs(rawH), bpp, topDown: rawH < 0, dataOffset: v.getUint32(10, true) };
+};
+
+// Decodes a BMP of any size as the given mode. 4-bit files use the TVC256k
+// IRGB layout; 24-bit files are matched to the palette, `doubled` meaning
+// the 16-colour image was saved with 2:1 (pre-doubled) pixels.
+export const decodeTVCBmpAs = (
+  buffer: ArrayBuffer, palette: string[], mode: TVCEditorMode, doubled = false,
+): DecodedTVCImage | null => {
+  const info = readBmpInfo(buffer);
+  if (!info) return null;
+  const { width: W, height: H, topDown, dataOffset } = info;
+  const data = new Uint8Array(buffer, dataOffset);
+
+  if (info.bpp === 4) {
+    const rowSize = Math.floor((4 * W + 31) / 32) * 4;
+    if (dataOffset + rowSize * H > buffer.byteLength) return null;
+    const indices = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) {
+      const srcRow = topDown ? y : (H - 1 - y);
+      for (let x = 0; x < W; x++) {
+        const byte = data[srcRow * rowSize + (x >> 1)];
+        indices[y * W + x] = REVERSE_MAP_256K[(x & 1 ? byte : byte >> 4) & 0x0F] ?? 0;
+      }
+    }
+    return { width: W, height: H, pixelAspectX: 1, mode: 'tvc256k', indices };
+  }
+
+  const rowSize = Math.floor((24 * W + 31) / 32) * 4;
+  if (dataOffset + rowSize * H > buffer.byteLength) return null;
+  const step = mode === 'tvc-16' && doubled ? 2 : 1;
+  const w = Math.max(1, Math.floor(W / step));
+  const paletteRgb = palette.map(hexToRgbLocal);
+  const indices = new Uint8Array(w * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) {
+    const { r, g, b } = sampleRGB24(data, rowSize, H, topDown, x * step, y);
+    indices[y * w + x] = nearestPaletteIndex(r, g, b, paletteRgb);
+  }
+  if (mode === 'tvc-4' || mode === 'tvc-2') {
+    const n = mode === 'tvc-4' ? 4 : 2;
+    const activeColors = Array.from(new Set(indices)).filter((i) => i < 15).sort((a, b) => a - b).slice(0, n);
+    while (activeColors.length < n) activeColors.push(DEFAULT_ACTIVE_COLORS[mode].find((c) => !activeColors.includes(c)) ?? 0);
+    return { width: w, height: H, pixelAspectX: 1, mode, indices, activeColors };
+  }
+  return { width: w, height: H, pixelAspectX: mode === 'tvc-16' ? 2 : 1, mode, indices };
+};
+
+export interface BmpLayoutGuess { mode: TVCEditorMode; doubled: boolean; certain: boolean }
+
+// Mode of a BMP of non-standard size. This app's file names say it
+// ("_16c", "_4c", "_2c", "_256k", plus "_2_1"/"_1_1" for 16 colours), which
+// is taken as certain; a 4-bit BMP can only be TVC256k. Otherwise a guess
+// from the colours used and whether column pairs repeat (2:1 pixels).
+export const guessBmpLayout = (buffer: ArrayBuffer, fileName: string, palette: string[], currentMode: TVCEditorMode): BmpLayoutGuess | null => {
+  const info = readBmpInfo(buffer);
+  if (!info) return null;
+  if (info.bpp === 4) return { mode: 'tvc256k', doubled: false, certain: true };
+  const name = fileName.toLowerCase();
+  const m = name.match(/_(16c|4c|2c|256k)(?=[_.])/);
+  const ratio = name.match(/_([12])_1(?=[_.])/);
+  const rowSize = Math.floor((24 * info.width + 31) / 32) * 4;
+  const data = new Uint8Array(buffer, info.dataOffset);
+  const looksDoubled = () => {
+    if (info.width % 2) return false;
+    let same = 0, total = 0;
+    for (let y = 0; y < info.height; y += 2) for (let x = 0; x + 1 < info.width; x += 2) {
+      const a = sampleRGB24(data, rowSize, info.height, info.topDown, x, y), b = sampleRGB24(data, rowSize, info.height, info.topDown, x + 1, y);
+      total++; if (a.r === b.r && a.g === b.g && a.b === b.b) same++;
+    }
+    return total > 0 && same / total > 0.98;
+  };
+  if (m) {
+    const mode = ({ '16c': 'tvc-16', '4c': 'tvc-4', '2c': 'tvc-2', '256k': 'tvc256k' } as const)[m[1] as '16c' | '4c' | '2c' | '256k'];
+    const doubled = mode === 'tvc-16' && (ratio ? ratio[1] === '2' : looksDoubled());
+    return { mode, doubled, certain: mode !== 'tvc-16' || !!ratio };
+  }
+  const paletteRgb = palette.map(hexToRgbLocal);
+  const used = new Set<number>();
+  for (let y = 0; y < info.height; y += 2) for (let x = 0; x < info.width; x += 2) {
+    const { r, g, b } = sampleRGB24(data, rowSize, info.height, info.topDown, x, y);
+    used.add(nearestPaletteIndex(r, g, b, paletteRgb));
+  }
+  const mode: TVCEditorMode = used.size > 4 ? (currentMode === 'tvc256k' ? 'tvc256k' : 'tvc-16')
+    : used.size > 2 ? 'tvc-4'
+    : (currentMode === 'tvc-4' || currentMode === 'tvc-2' ? currentMode : 'tvc-2');
+  return { mode, doubled: mode === 'tvc-16' && looksDoubled(), certain: false };
+};
+
 // Best-guess mode for a raw .bin of unknown/non-matching size. Note tvc-16,
 // tvc-4, and tvc-2 all produce exactly 15360 bytes (they're all sized to
 // the same TVC video RAM budget) - genuinely ambiguous by size alone, so

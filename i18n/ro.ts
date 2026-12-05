@@ -108,7 +108,7 @@ const ro: Translation = {
   editorScrollLeft: "Derulare la stânga (se reia circular)",
   editorScrollRight: "Derulare la dreapta (se reia circular)",
   editorRecolorHint: "Alege o culoare nouă pentru acest loc:",
-  editorUnrecognizedFile: "Fișier BMP nerecunoscut sau neacceptat - se pot deschide doar exporturile proprii ale aplicației (128×240/256×240/512×240 24bpp sau 256×240 4bpp).",
+  editorUnrecognizedFile: "BMP nerecunoscut: se pot deschide doar BMP-uri necomprimate pe 4 sau 24 de biți.",
   editorOpenError: "Fișierul nu a putut fi citit.",
   editorBinSizeMismatchTitle: "Dimensiunea fișierului nu corespunde exact niciunei rezoluții cunoscute.",
   editorBinSizeMismatchHint: "Dimensiunea fișierului: {size} octeți. Alege modul și dimensiunea imaginii (cea mai bună estimare este precompletată):",
@@ -262,7 +262,10 @@ const ro: Translation = {
   editorBinNeeded: "Această dimensiune necesită {need} octeți:",
   editorBinExact: "se potrivește exact cu fișierul.",
   editorBinExtra: "fișierul are cu {n} octeți mai mult, restul este ignorat.",
-  editorBinMissing: "fișierul are cu {n} octeți mai puțin, partea lipsă rămâne goală."
+  editorBinMissing: "fișierul are cu {n} octeți mai puțin, partea lipsă rămâne goală.",
+  editorBmpPickerTitle: "Dimensiunea imaginii: {w}×{h}. În ce mod să o deschid?",
+  editorBmpDoubled: "Salvat cu pixeli 2:1 (fiecare pixel TVC are lățimea a 2 pixeli BMP)",
+  editorBmpResult: "În editor: {w}×{h} pixeli TVC"
 };
 
 export default ro;

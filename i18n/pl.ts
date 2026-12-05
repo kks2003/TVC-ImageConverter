@@ -108,7 +108,7 @@ const pl: Translation = {
   editorScrollLeft: "Przewiń w lewo (zawija się)",
   editorScrollRight: "Przewiń w prawo (zawija się)",
   editorRecolorHint: "Wybierz nowy kolor dla tego miejsca:",
-  editorUnrecognizedFile: "Nierozpoznany lub nieobsługiwany plik BMP - można otwierać tylko własne eksporty aplikacji (128×240/256×240/512×240 24bpp lub 256×240 4bpp).",
+  editorUnrecognizedFile: "Nierozpoznany BMP: można otworzyć tylko nieskompresowane pliki BMP 4- lub 24-bitowe.",
   editorOpenError: "Nie udało się odczytać pliku.",
   editorBinSizeMismatchTitle: "Rozmiar pliku nie odpowiada dokładnie żadnej znanej rozdzielczości.",
   editorBinSizeMismatchHint: "Rozmiar pliku: {size} bajtów. Wybierz tryb i rozmiar obrazu (najlepsze przypuszczenie wypełnione):",
@@ -262,7 +262,10 @@ const pl: Translation = {
   editorBinNeeded: "Ten rozmiar wymaga {need} bajtów:",
   editorBinExact: "dokładnie pasuje do pliku.",
   editorBinExtra: "plik jest dłuższy o {n} bajtów, reszta zostanie pominięta.",
-  editorBinMissing: "plik jest krótszy o {n} bajtów, brakująca część pozostanie pusta."
+  editorBinMissing: "plik jest krótszy o {n} bajtów, brakująca część pozostanie pusta.",
+  editorBmpPickerTitle: "Rozmiar obrazu: {w}×{h}. W jakim trybie otworzyć?",
+  editorBmpDoubled: "Zapisano z pikselami 2:1 (każdy piksel TVC ma 2 piksele BMP szerokości)",
+  editorBmpResult: "W edytorze: {w}×{h} pikseli TVC"
 };
 
 export default pl;

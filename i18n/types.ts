@@ -261,4 +261,7 @@ export interface Translation {
   editorBinExact: string;
   editorBinExtra: string;
   editorBinMissing: string;
+  editorBmpPickerTitle: string;
+  editorBmpDoubled: string;
+  editorBmpResult: string;
 }

@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { EMPTY_PIXEL, Layer, LayerSnapshot, compositeLayers, mergeDown, newEmptyLayer, restoreLayers, snapshotLayers } from './services/editorLayers';
 import { rasterizeText, TextFont } from './services/textRaster';
-import { decodeTVCBmp, decodeTVCBin, BIN_SIZES, BIN_PIXELS_PER_BYTE, binByteSize, DecodedTVCImage, TVCEditorMode } from './services/bmpEncoder';
+import { decodeTVCBmp, decodeTVCBmpAs, guessBmpLayout, readBmpInfo, decodeTVCBin, BIN_SIZES, BIN_PIXELS_PER_BYTE, binByteSize, DecodedTVCImage, TVCEditorMode } from './services/bmpEncoder';
 import { guessBinLayout, sizeForMode } from './services/binGuess';
 import { decompressZX7 } from './services/zx7';
 
@@ -71,6 +71,12 @@ export interface PixelEditorLabels {
   binExact?: string;
   binExtra?: string;
   binMissing?: string;
+  bmpPickerTitle?: string;
+  mode16?: string;
+  mode4?: string;
+  mode2?: string;
+  bmpDoubled?: string;
+  bmpResult?: string;
   text?: string;
   textPlaceholder?: string;
   textSize?: string;
@@ -926,6 +932,14 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
   // Shown when a BIN's size matches no full-screen format: pick the mode and
   // the image size (e.g. a cropped logo), pre-filled with a best guess.
   const [binPicker, setBinPicker] = useState<{ buffer: ArrayBuffer; selected: TVCEditorMode; width: number; height: number } | null>(null);
+  // Same for a BMP of non-standard size whose mode the file name doesn't say.
+  const [bmpPicker, setBmpPicker] = useState<{ buffer: ArrayBuffer; selected: TVCEditorMode; doubled: boolean } | null>(null);
+  const confirmBmpPicker = () => {
+    if (!bmpPicker) return;
+    const d = decodeTVCBmpAs(bmpPicker.buffer, palette, bmpPicker.selected, bmpPicker.doubled);
+    setBmpPicker(null);
+    if (d) onImageLoaded(d); else alert(l.openError || 'Could not read the file.');
+  };
   const openBinPicker = (buffer: ArrayBuffer, fileName: string) => {
     const g = guessBinLayout(buffer.byteLength, fileName, mode);
     setBinPicker({ buffer, selected: g.mode, width: g.width, height: g.height });
@@ -948,7 +962,19 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
         // native" - trust the session you're already in.
         const decoded = decodeTVCBmp(buffer, palette, mode);
         if (decoded) { onImageLoaded(decoded); return; }
-        alert(l.unrecognizedFile || 'Unrecognized BMP - only this app\'s own exports (128x240/256x240/512x240 24bpp, or 256x240 4bpp) can be opened.');
+        // Any other size (e.g. a cropped logo): the size is in the header;
+        // the mode comes from the file name, or is asked with a best guess.
+        const guess = guessBmpLayout(buffer, file.name, palette, mode);
+        if (guess) {
+          if (guess.certain) {
+            const d = decodeTVCBmpAs(buffer, palette, guess.mode, guess.doubled);
+            if (d) { onImageLoaded(d); return; }
+          } else {
+            setBmpPicker({ buffer, selected: guess.mode, doubled: guess.doubled });
+            return;
+          }
+        }
+        alert(l.unrecognizedFile || 'Unrecognized BMP: only uncompressed 4-bit or 24-bit BMPs can be opened.');
         return;
       }
 
@@ -1538,6 +1564,45 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
         </div>
       </div>
 
+      {bmpPicker && (() => {
+        const info = readBmpInfo(bmpPicker.buffer)!;
+        const is16 = bmpPicker.selected === 'tvc-16';
+        const outW = is16 && bmpPicker.doubled ? Math.floor(info.width / 2) : info.width;
+        const modes: [TVCEditorMode, string][] = [['tvc-16', `${l.mode16 || '16 colors'} (2:1)`], ['tvc-4', l.mode4 || '4 colors'], ['tvc-2', l.mode2 || '2 colors'], ['tvc256k', '256k']];
+        return (
+          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" data-testid="bmp-picker">
+            <div className="bg-slate-900 border border-slate-700 rounded-xl p-5 max-w-sm shadow-2xl">
+              <p className="text-sm text-slate-200 mb-4 font-medium">
+                {(l.bmpPickerTitle || 'Image size: {w}×{h}. Which mode should it open as?').replace('{w}', String(info.width)).replace('{h}', String(info.height))}
+              </p>
+              <div className="grid grid-cols-2 gap-2 mb-3">
+                {modes.map(([m, label]) => (
+                  <button
+                    key={m}
+                    data-mode={m}
+                    onClick={() => setBmpPicker(p => p && { ...p, selected: m })}
+                    className={`px-3 py-2 rounded border text-xs ${bmpPicker.selected === m ? 'border-blue-500 bg-blue-500/10 text-white' : 'border-slate-700 text-slate-400 hover:border-slate-600'}`}
+                  >{label}</button>
+                ))}
+              </div>
+              {is16 && (
+                <label className="flex items-center gap-2 text-xs text-slate-300 mb-3 cursor-pointer">
+                  <input type="checkbox" checked={bmpPicker.doubled} onChange={e => setBmpPicker(p => p && { ...p, doubled: e.target.checked })} className="accent-blue-500" data-testid="bmp-doubled" />
+                  {l.bmpDoubled || 'Saved with 2:1 pixels (every TVC pixel is 2 BMP pixels wide)'}
+                </label>
+              )}
+              <p className="text-xs text-slate-400 mb-4" data-testid="bmp-result">
+                {(l.bmpResult || 'In the editor: {w}×{h} TVC pixels').replace('{w}', String(outW)).replace('{h}', String(info.height))}
+              </p>
+              <div className="flex justify-end gap-2">
+                <button onClick={() => setBmpPicker(null)} className="px-3 py-1.5 text-xs rounded bg-slate-800 hover:bg-slate-700 text-slate-200">{l.cancel || 'Cancel'}</button>
+                <button onClick={confirmBmpPicker} className="px-3 py-1.5 text-xs rounded bg-blue-600 hover:bg-blue-500 text-white">{l.load || 'Load'}</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {binPicker && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-700 rounded-xl p-5 max-w-sm shadow-2xl">
@@ -1552,19 +1617,19 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
                 onClick={() => setBinPicker(p => p && { ...p, selected: 'tvc-16', ...sizeForMode('tvc-16', p.buffer.byteLength) })}
                 className={`text-left px-3 py-2 rounded border text-xs ${binPicker.selected === 'tvc-16' ? 'border-blue-500 bg-blue-500/10 text-white' : 'border-slate-700 text-slate-400 hover:border-slate-600'}`}
               >
-                16 {l.colors || 'colors'} - 128×240 (2:1) <span className="text-slate-600">- {BIN_SIZES['tvc-16']} bytes</span>
+                {l.mode16 || '16 colors'} - 128×240 (2:1) <span className="text-slate-600">- {BIN_SIZES['tvc-16']} bytes</span>
               </button>
               <button
                 onClick={() => setBinPicker(p => p && { ...p, selected: 'tvc-4', ...sizeForMode('tvc-4', p.buffer.byteLength) })}
                 className={`text-left px-3 py-2 rounded border text-xs ${binPicker.selected === 'tvc-4' ? 'border-blue-500 bg-blue-500/10 text-white' : 'border-slate-700 text-slate-400 hover:border-slate-600'}`}
               >
-                4 {l.colors || 'colors'} - 256×240 (1:1) <span className="text-slate-600">- {BIN_SIZES['tvc-4']} bytes</span>
+                {l.mode4 || '4 colors'} - 256×240 (1:1) <span className="text-slate-600">- {BIN_SIZES['tvc-4']} bytes</span>
               </button>
               <button
                 onClick={() => setBinPicker(p => p && { ...p, selected: 'tvc-2', ...sizeForMode('tvc-2', p.buffer.byteLength) })}
                 className={`text-left px-3 py-2 rounded border text-xs ${binPicker.selected === 'tvc-2' ? 'border-blue-500 bg-blue-500/10 text-white' : 'border-slate-700 text-slate-400 hover:border-slate-600'}`}
               >
-                2 {l.colors || 'colors'} - 512×240 (1:1) <span className="text-slate-600">- {BIN_SIZES['tvc-2']} bytes</span>
+                {l.mode2 || '2 colors'} - 512×240 (1:1) <span className="text-slate-600">- {BIN_SIZES['tvc-2']} bytes</span>
               </button>
               <button
                 onClick={() => setBinPicker(p => p && { ...p, selected: 'tvc256k', ...sizeForMode('tvc256k', p.buffer.byteLength) })}
