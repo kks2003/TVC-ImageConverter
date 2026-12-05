@@ -115,6 +115,7 @@ export interface PixelEditorProps {
   onSaveBIN: (indices: Uint8Array, mask: Uint8Array, activeColors?: number[]) => void;
   onSaveBINZX7: (indices: Uint8Array, mask: Uint8Array, activeColors?: number[]) => void;
   onImageLoaded: (decoded: DecodedTVCImage) => void;
+  initialFile?: File | null;    // opened as soon as the editor starts ("open file for editing" on the start page)
 }
 
 // --- Constants -----------------------------------------------------------
@@ -259,7 +260,7 @@ const floodFill = (buf: Uint8Array, w: number, h: number, startX: number, startY
 
 const PixelEditor: React.FC<PixelEditorProps> = ({
   width, height, pixelAspectX, palette, initialIndices, mode, activeColors,
-  labels = {}, lang = 'en', onLangChange, onBack, onSaveBMP, onSaveBIN, onSaveBINZX7, onImageLoaded
+  labels = {}, lang = 'en', onLangChange, onBack, onSaveBMP, onSaveBIN, onSaveBINZX7, onImageLoaded, initialFile
 }) => {
   const l = labels;
   const supportsTransparency = mode === 'tvc-16' || mode === 'tvc256k';
@@ -949,8 +950,10 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
   const handleOpenFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (openFileInputRef.current) openFileInputRef.current.value = '';
-    if (!file) return;
+    if (file) openFile(file);
+  };
 
+  const openFile = (file: File) => {
     const reader = new FileReader();
     reader.onload = () => {
       const buffer = reader.result as ArrayBuffer;
@@ -1008,6 +1011,12 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
     reader.onerror = () => alert(l.openError || 'Could not read the file.');
     reader.readAsArrayBuffer(file);
   };
+
+  const initialFileOpened = useRef(false);
+  useEffect(() => {
+    if (initialFile && !initialFileOpened.current) { initialFileOpened.current = true; openFile(initialFile); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialFile]);
 
   const confirmBinPicker = () => {
     if (!binPicker) return;

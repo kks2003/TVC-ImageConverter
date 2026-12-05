@@ -266,7 +266,12 @@ const hu: Translation = {
   editorBinMissing: "a fájl {n} bájttal rövidebb, a hiányzó rész üres marad.",
   editorBmpPickerTitle: "A kép mérete: {w}×{h}. Melyik módként nyissam meg?",
   editorBmpDoubled: "2:1 pixelekkel mentve (minden TVC pixel 2 BMP pixel széles)",
-  editorBmpResult: "A szerkesztőben: {w}×{h} TVC pixel"
+  editorBmpResult: "A szerkesztőben: {w}×{h} TVC pixel",
+  orDivider: "vagy",
+  editorCardTitle: "Pixel Szerkesztő",
+  editorCardDesc: "Rajzolj közvetlenül TVC pixelekkel, vagy folytasd egy korábban mentett kép szerkesztését.",
+  editorOpenFile: "Fájl megnyitása szerkesztésre (BMP, BIN, ZX7)",
+  editorNewBlank: "Új üres kép"
 };
 
 export default hu;

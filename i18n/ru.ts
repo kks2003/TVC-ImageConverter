@@ -265,7 +265,12 @@ const ru: Translation = {
   editorBinMissing: "файл короче на {n} байт, недостающая часть останется пустой.",
   editorBmpPickerTitle: "Размер изображения: {w}×{h}. В каком режиме открыть?",
   editorBmpDoubled: "Сохранено с пикселями 2:1 (каждый пиксель TVC шириной 2 пикселя BMP)",
-  editorBmpResult: "В редакторе: {w}×{h} пикселей TVC"
+  editorBmpResult: "В редакторе: {w}×{h} пикселей TVC",
+  orDivider: "или",
+  editorCardTitle: "Пиксельный редактор",
+  editorCardDesc: "Рисуйте прямо пикселями TVC или продолжайте редактировать ранее сохранённое изображение.",
+  editorOpenFile: "Открыть файл для редактирования (BMP, BIN, ZX7)",
+  editorNewBlank: "Новое пустое изображение"
 };
 
 export default ru;
