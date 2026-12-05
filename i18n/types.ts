@@ -269,4 +269,5 @@ export interface Translation {
   editorCardDesc: string;
   editorOpenFile: string;
   editorNewBlank: string;
+  sourceOnGithub: string;
 }

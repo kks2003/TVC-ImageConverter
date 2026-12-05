@@ -270,7 +270,8 @@ const ro: Translation = {
   editorCardTitle: "Editor de pixeli",
   editorCardDesc: "Desenează direct cu pixeli TVC sau continuă editarea unei imagini salvate anterior.",
   editorOpenFile: "Deschide un fișier pentru editare (BMP, BIN, ZX7)",
-  editorNewBlank: "Imagine nouă goală"
+  editorNewBlank: "Imagine nouă goală",
+  sourceOnGithub: "Cod sursă pe GitHub"
 };
 
 export default ro;

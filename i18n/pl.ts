@@ -270,7 +270,8 @@ const pl: Translation = {
   editorCardTitle: "Edytor pikseli",
   editorCardDesc: "Rysuj bezpośrednio pikselami TVC albo kontynuuj edycję wcześniej zapisanego obrazu.",
   editorOpenFile: "Otwórz plik do edycji (BMP, BIN, ZX7)",
-  editorNewBlank: "Nowy pusty obraz"
+  editorNewBlank: "Nowy pusty obraz",
+  sourceOnGithub: "Kod źródłowy na GitHubie"
 };
 
 export default pl;
