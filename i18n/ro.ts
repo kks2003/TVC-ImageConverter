@@ -111,7 +111,7 @@ const ro: Translation = {
   editorUnrecognizedFile: "Fișier BMP nerecunoscut sau neacceptat - se pot deschide doar exporturile proprii ale aplicației (128×240/256×240/512×240 24bpp sau 256×240 4bpp).",
   editorOpenError: "Fișierul nu a putut fi citit.",
   editorBinSizeMismatchTitle: "Dimensiunea fișierului nu corespunde exact niciunei rezoluții cunoscute.",
-  editorBinSizeMismatchHint: "Dimensiune fișier: {size} octeți. Alege ca ce rezoluție să fie interpretat (cea mai bună presupunere e preselectată):",
+  editorBinSizeMismatchHint: "Dimensiunea fișierului: {size} octeți. Alege modul și dimensiunea imaginii (cea mai bună estimare este precompletată):",
   editorLoad: "Încarcă",
   ditherAmount: "Cantitate difuzie eroare",
   noiseLevel: "Nivel de zgomot",
@@ -256,7 +256,13 @@ const ro: Translation = {
   logoCropX: "X: decupează coloanele goale",
   logoCropY: "Y: decupează rândurile goale",
   ttLogoCrop: "Înainte de salvare decupează coloanele și/sau rândurile goale (de culoarea fundalului sau transparente) din jurul imaginii; cu ambele se salvează doar imaginea. Dimensiunea se adaugă în numele fișierului. Pe orizontală decuparea se aliniază la limitele de octet (16 culori: 2, 4 culori: 4, 2 culori: 8 pixeli).",
-  logoCropEmpty: "Imaginea nu are pixeli diferiți de fundal, după decupare nu ar rămâne nimic."
+  logoCropEmpty: "Imaginea nu are pixeli diferiți de fundal, după decupare nu ar rămâne nimic.",
+  editorBinWidth: "Lățime",
+  editorBinHeight: "Înălțime",
+  editorBinNeeded: "Această dimensiune necesită {need} octeți:",
+  editorBinExact: "se potrivește exact cu fișierul.",
+  editorBinExtra: "fișierul are cu {n} octeți mai mult, restul este ignorat.",
+  editorBinMissing: "fișierul are cu {n} octeți mai puțin, partea lipsă rămâne goală."
 };
 
 export default ro;

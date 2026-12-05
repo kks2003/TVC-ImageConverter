@@ -110,7 +110,7 @@ const hu: Translation = {
   editorUnrecognizedFile: "Ismeretlen vagy nem támogatott BMP fájl - csak az app saját exportjai nyithatók meg (128×240/256×240/512×240, 24bpp, vagy 256×240 4bpp).",
   editorOpenError: "Nem sikerült beolvasni a fájlt.",
   editorBinSizeMismatchTitle: "A fájl mérete nem egyezik pontosan egyik ismert felbontással sem.",
-  editorBinSizeMismatchHint: "Fájlméret: {size} bájt. Válaszd ki, melyik felbontásként értelmezze (a legjobb tipp előre kiválasztva):",
+  editorBinSizeMismatchHint: "Fájlméret: {size} bájt. Válaszd ki a módot és a kép méretét (a legjobb tipp előre kitöltve):",
   editorLoad: "Betöltés",
   ditherAmount: "Hibaterjesztés mértéke",
   noiseLevel: "Zajszint",
@@ -257,7 +257,13 @@ const hu: Translation = {
   logoCropX: "X: üres oszlopok levágása",
   logoCropY: "Y: üres sorok levágása",
   ttLogoCrop: "Mentés előtt levágja a kép körüli üres (háttérszínű vagy átlátszó) oszlopokat és/vagy sorokat; mindkettővel csak a kép kerül a fájlba. A méret a fájlnévbe kerül. Oldalirányban a vágás bájthatárra igazodik (16 szín: 2, 4 szín: 4, 2 szín: 8 pixel).",
-  logoCropEmpty: "A képen nincs a háttértől eltérő pixel, így levágás után nem maradna semmi."
+  logoCropEmpty: "A képen nincs a háttértől eltérő pixel, így levágás után nem maradna semmi.",
+  editorBinWidth: "Szélesség",
+  editorBinHeight: "Magasság",
+  editorBinNeeded: "Ehhez a mérethez {need} bájt kell:",
+  editorBinExact: "pontosan egyezik a fájllal.",
+  editorBinExtra: "a fájl {n} bájttal hosszabb, a vége kimarad.",
+  editorBinMissing: "a fájl {n} bájttal rövidebb, a hiányzó rész üres marad."
 };
 
 export default hu;

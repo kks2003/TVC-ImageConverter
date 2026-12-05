@@ -369,12 +369,22 @@ export const BIN_SIZES: Record<TVCEditorMode, number> = {
   'tvc256k': 30720
 };
 
-export const decodeTVCBin = (buffer: ArrayBuffer, mode: TVCEditorMode, activeColors?: number[]): DecodedTVCImage => {
+// Default (full-screen) width of each mode, in TVC pixels.
+export const BIN_DEFAULT_WIDTH: Record<TVCEditorMode, number> = { 'tvc-16': 128, 'tvc-4': 256, 'tvc-2': 512, 'tvc256k': 256 };
+// TVC pixels per byte of video RAM.
+export const BIN_PIXELS_PER_BYTE: Record<TVCEditorMode, number> = { 'tvc-16': 2, 'tvc-4': 4, 'tvc-2': 8, 'tvc256k': 2 };
+// Bytes a w x h image takes in a mode (rows are whole bytes).
+export const binByteSize = (mode: TVCEditorMode, w: number, h: number) => Math.ceil(w / BIN_PIXELS_PER_BYTE[mode]) * h;
+
+// `width`/`height` default to the full screen of the mode; a smaller image
+// (e.g. a cropped logo) can be decoded by passing its size. Missing bytes
+// read as 0, extra bytes are ignored.
+export const decodeTVCBin = (buffer: ArrayBuffer, mode: TVCEditorMode, activeColors?: number[], customWidth?: number, customHeight?: number): DecodedTVCImage => {
   const data = new Uint8Array(buffer);
 
   if (mode === 'tvc-4' || mode === 'tvc-2') {
-    const width = mode === 'tvc-4' ? 256 : 512;
-    const height = 240;
+    const width = customWidth ?? (mode === 'tvc-4' ? 256 : 512);
+    const height = customHeight ?? 240;
     const colors = (activeColors && activeColors.length === (mode === 'tvc-4' ? 4 : 2)) ? activeColors : DEFAULT_ACTIVE_COLORS[mode];
     const groupSize = mode === 'tvc-4' ? 4 : 8;
     const stride = Math.ceil(width / groupSize);
@@ -401,8 +411,8 @@ export const decodeTVCBin = (buffer: ArrayBuffer, mode: TVCEditorMode, activeCol
     return { width, height, pixelAspectX: 1, mode, indices, activeColors: colors };
   }
 
-  const width = mode === 'tvc256k' ? 256 : 128;
-  const height = 240;
+  const width = customWidth ?? (mode === 'tvc256k' ? 256 : 128);
+  const height = customHeight ?? 240;
   const stride = Math.ceil(width / 2);
   const indices = new Uint8Array(width * height);
 

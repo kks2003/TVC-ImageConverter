@@ -111,7 +111,7 @@ const es: Translation = {
   editorUnrecognizedFile: "Archivo BMP no reconocido o no compatible - solo se pueden abrir las exportaciones propias de la app (128×240/256×240/512×240 24bpp, o 256×240 4bpp).",
   editorOpenError: "No se pudo leer el archivo.",
   editorBinSizeMismatchTitle: "El tamaño del archivo no coincide exactamente con ninguna resolución conocida.",
-  editorBinSizeMismatchHint: "Tamaño del archivo: {size} bytes. Elige como qué resolución interpretarlo (la mejor suposición ya está preseleccionada):",
+  editorBinSizeMismatchHint: "Tamaño del archivo: {size} bytes. Elige el modo y el tamaño de la imagen (mejor estimación ya rellenada):",
   editorLoad: "Cargar",
   ditherAmount: "Cantidad de difusión de error",
   noiseLevel: "Nivel de ruido",
@@ -256,7 +256,13 @@ const es: Translation = {
   logoCropX: "X: recortar columnas vacías",
   logoCropY: "Y: recortar filas vacías",
   ttLogoCrop: "Antes de guardar, recorta las columnas y/o filas vacías (del color de fondo o transparentes) alrededor de la imagen; con ambas se guarda solo la imagen. El tamaño se añade al nombre del archivo. En horizontal el recorte se ajusta a límites de byte (16 colores: 2, 4 colores: 4, 2 colores: 8 píxeles).",
-  logoCropEmpty: "La imagen no tiene píxeles distintos del fondo, así que no quedaría nada tras recortar."
+  logoCropEmpty: "La imagen no tiene píxeles distintos del fondo, así que no quedaría nada tras recortar.",
+  editorBinWidth: "Ancho",
+  editorBinHeight: "Alto",
+  editorBinNeeded: "Este tamaño necesita {need} bytes:",
+  editorBinExact: "coincide exactamente con el archivo.",
+  editorBinExtra: "el archivo tiene {n} bytes más, el resto se ignora.",
+  editorBinMissing: "el archivo tiene {n} bytes menos, la parte que falta queda vacía."
 };
 
 export default es;
