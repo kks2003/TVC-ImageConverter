@@ -1372,6 +1372,14 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
                 />
                 <span className="text-[10px] font-semibold text-slate-300">R</span>
               </div>
+              {/* Mode and size of the image being edited */}
+              <div className="ml-auto text-right leading-tight" data-testid="editor-format" title={`${width}×${height}${pixelAspectX === 2 ? ' (2:1)' : ''}`}>
+                <div className="text-[11px] font-semibold text-slate-200">
+                  {mode === 'tvc-16' ? (l.mode16 || '16 colors') : mode === 'tvc-4' ? (l.mode4 || '4 colors') : mode === 'tvc-2' ? (l.mode2 || '2 colors') : 'TVC256k++'}
+                </div>
+                <div className="text-[11px] font-mono text-emerald-400">{width}×{height}</div>
+                <div className="text-[10px] text-slate-500">{pixelAspectX === 2 ? '2:1' : '1:1'}</div>
+              </div>
             </div>
             <div className={`grid gap-1.5 ${supportsTransparency || mode === 'tvc-4' ? 'grid-cols-4' : 'grid-cols-2'}`}>
               {selectableColors.map((i, slotIdx) => (
