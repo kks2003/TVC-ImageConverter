@@ -265,7 +265,12 @@ const es: Translation = {
   editorBinMissing: "el archivo tiene {n} bytes menos, la parte que falta queda vacía.",
   editorBmpPickerTitle: "Tamaño de la imagen: {w}×{h}. ¿En qué modo abrirla?",
   editorBmpDoubled: "Guardado con píxeles 2:1 (cada píxel TVC mide 2 píxeles BMP de ancho)",
-  editorBmpResult: "En el editor: {w}×{h} píxeles TVC"
+  editorBmpResult: "En el editor: {w}×{h} píxeles TVC",
+  orDivider: "o",
+  editorCardTitle: "Editor de píxeles",
+  editorCardDesc: "Dibuja directamente con píxeles TVC o sigue editando una imagen guardada antes.",
+  editorOpenFile: "Abrir un archivo para editar (BMP, BIN, ZX7)",
+  editorNewBlank: "Nueva imagen en blanco"
 };
 
 export default es;

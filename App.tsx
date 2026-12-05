@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Upload, Download, Layers, Image as ImageIcon, Monitor, Sun, Contrast, Zap, Palette as PaletteIcon, Move, RotateCcw, ArrowLeftRight, Maximize, X, Eye, EyeOff, Wand2, Expand, Info, Sparkles, Filter, Copy, Crop, Pencil, Columns2, Rainbow, Thermometer, Undo2, Redo2, LayoutGrid, Paintbrush } from 'lucide-react';
+import { Upload, Download, Layers, Image as ImageIcon, Monitor, Sun, Contrast, Zap, Palette as PaletteIcon, Move, RotateCcw, ArrowLeftRight, Maximize, X, Eye, EyeOff, Wand2, Expand, Info, Sparkles, Filter, Copy, Crop, Pencil, Columns2, Rainbow, Thermometer, Undo2, Redo2, LayoutGrid, Paintbrush, FolderOpen } from 'lucide-react';
 import Button from './components/Button';
 import ControlGroup from './components/ControlGroup';
 import Slider from './components/Slider';
@@ -30,6 +30,7 @@ import { ditherOptionGroups } from './services/ditherOptions';
 import { useClipboardImagePaste } from './hooks/useClipboardImagePaste';
 import { useUndoHistory } from './hooks/useUndoHistory';
 import { useUndoRedoKeys } from './hooks/useUndoRedoKeys';
+import { guessBinLayout } from './services/binGuess';
 import { translations, Language } from './i18n';
 
 
@@ -55,6 +56,9 @@ const App: React.FC = () => {
     filenameBase: string;
   }
   const [editorConfig, setEditorConfig] = useState<EditorConfig | null>(null);
+  // A BMP/BIN/ZX7 picked on the start page, handed to the editor to open.
+  const [editorStartFile, setEditorStartFile] = useState<File | null>(null);
+  const editorFileInputRef = useRef<HTMLInputElement>(null);
   const [showFullRes, setShowFullRes] = useState(false);
   const [showTheaterMode, setShowTheaterMode] = useState(false);
   const [showManual, setShowManual] = useState(false);
@@ -704,7 +708,24 @@ const App: React.FC = () => {
     setEditorKey(k => k + 1);
   };
 
-  const closeEditor = () => setEditorConfig(null);
+  const closeEditor = () => { setEditorConfig(null); setEditorStartFile(null); };
+
+  // Start page: open an exported BMP/BIN/ZX7 straight in the editor. The
+  // editor starts in the mode the file name suggests and decodes the file
+  // itself (asking for mode/size when it can't tell).
+  const openFileInEditor = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (editorFileInputRef.current) editorFileInputRef.current.value = '';
+    if (!file) return;
+    const nameMode = guessBinLayout(0, file.name, 'tvc-16').mode;
+    openBlankEditor(nameMode);
+    const base = file.name
+      .replace(/(\.(bin|bmp))?(\.zx7)?$/i, '')
+      .replace(/_(16c|4c|2c|256k)([_.].*)?$/i, '')
+      .replace(/_edit$/i, '');
+    setEditorConfig(cfg => cfg && { ...cfg, filenameBase: base || 'tvc-image' });
+    setEditorStartFile(file);
+  };
 
   const generateEditorFilename = (ext: string, cfg: EditorConfig, ratio?: number) => {
     let suffix = cfg.mode === 'tvc256k' ? '_256k' : cfg.mode === 'tvc-4' ? '_4c' : cfg.mode === 'tvc-2' ? '_2c' : '_16c';
@@ -756,6 +777,7 @@ const App: React.FC = () => {
       activeColors: decoded.activeColors,
       filenameBase: editorConfig?.filenameBase || 'tvc-image'
     });
+    setEditorStartFile(null);
     setEditorKey(k => k + 1);
   };
 
@@ -1068,6 +1090,7 @@ const App: React.FC = () => {
         onSaveBIN={handleEditorSaveBIN}
         onSaveBINZX7={handleEditorSaveBINZX7}
         onImageLoaded={handleEditorImageLoaded}
+        initialFile={editorStartFile}
       />
     );
   }
@@ -1126,22 +1149,52 @@ const App: React.FC = () => {
                 </div>
               </div>
             </div>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs">
-              <button onClick={() => openBlankEditor('tvc-16')} className="text-slate-500 hover:text-blue-400 underline decoration-dotted">
-                {t.editorOpenBlank16 || 'Open blank 16-color editor (128x240)'}
+            {/* Or: go straight to the Pixel Editor */}
+            <div className="flex items-center gap-4 my-8 text-xs uppercase tracking-widest text-slate-600">
+              <div className="flex-1 h-px bg-slate-800" />
+              <span>{t.orDivider}</span>
+              <div className="flex-1 h-px bg-slate-800" />
+            </div>
+            <div className="rounded-2xl border border-slate-700/80 bg-slate-900/60 p-6 text-left shadow-xl" data-testid="editor-card">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 shrink-0 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
+                  <Pencil className="text-emerald-400" size={22} />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-lg font-bold text-white">{t.editorCardTitle}</h3>
+                  <p className="text-sm text-slate-400 mt-0.5">{t.editorCardDesc}</p>
+                </div>
+              </div>
+              <input ref={editorFileInputRef} type="file" accept=".bmp,.bin,.zx7" className="hidden" onChange={openFileInEditor} />
+              <button
+                onClick={() => editorFileInputRef.current?.click()}
+                className="mt-5 w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-lg shadow-emerald-900/30 transition-colors"
+                data-testid="editor-open-file"
+              >
+                <FolderOpen size={18} />
+                {t.editorOpenFile}
               </button>
-              <span className="text-slate-700">|</span>
-              <button onClick={() => openBlankEditor('tvc-4')} className="text-slate-500 hover:text-blue-400 underline decoration-dotted">
-                {t.editorOpenBlank4 || 'Open blank 4-color editor (256x240)'}
-              </button>
-              <span className="text-slate-700">|</span>
-              <button onClick={() => openBlankEditor('tvc-2')} className="text-slate-500 hover:text-blue-400 underline decoration-dotted">
-                {t.editorOpenBlank2 || 'Open blank 2-color editor (512x240)'}
-              </button>
-              <span className="text-slate-700">|</span>
-              <button onClick={() => openBlankEditor('tvc256k')} className="text-slate-500 hover:text-blue-400 underline decoration-dotted">
-                {t.editorOpenBlank256k || 'Open blank 256k editor (256x240)'}
-              </button>
+              <div className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-400">{t.editorNewBlank}</div>
+              <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {([
+                  ['tvc-16', t.tvc16Mode || '16 Colors', '128×240', '2:1'],
+                  ['tvc-4', t.tvc4Mode || '4 Colors', '256×240', '1:1'],
+                  ['tvc-2', t.tvc2Mode || '2 Colors', '512×240', '1:1'],
+                  ['tvc256k', 'TVC256k++', '256×240', '1:1'],
+                ] as [TVCEditorMode, string, string, string][]).map(([m, name, res, aspect]) => (
+                  <button
+                    key={m}
+                    onClick={() => openBlankEditor(m)}
+                    data-blank-mode={m}
+                    title={m === 'tvc-16' ? t.editorOpenBlank16 : m === 'tvc-4' ? t.editorOpenBlank4 : m === 'tvc-2' ? t.editorOpenBlank2 : t.editorOpenBlank256k}
+                    className="flex flex-col items-center gap-0.5 px-2 py-3 rounded-xl border border-slate-700 bg-slate-800/50 hover:border-emerald-500/60 hover:bg-slate-800 transition-colors"
+                  >
+                    <span className="text-sm font-semibold text-slate-100">{name}</span>
+                    <span className="text-xs font-mono text-emerald-400">{res}</span>
+                    <span className="text-[10px] text-slate-500">{aspect}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}

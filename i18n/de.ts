@@ -265,7 +265,12 @@ const de: Translation = {
   editorBinMissing: "die Datei ist {n} Bytes kürzer, der fehlende Teil bleibt leer.",
   editorBmpPickerTitle: "Bildgröße: {w}×{h}. In welchem Modus öffnen?",
   editorBmpDoubled: "Mit 2:1-Pixeln gespeichert (jedes TVC-Pixel ist 2 BMP-Pixel breit)",
-  editorBmpResult: "Im Editor: {w}×{h} TVC-Pixel"
+  editorBmpResult: "Im Editor: {w}×{h} TVC-Pixel",
+  orDivider: "oder",
+  editorCardTitle: "Pixel-Editor",
+  editorCardDesc: "Zeichne direkt mit TVC-Pixeln oder bearbeite ein früher gespeichertes Bild weiter.",
+  editorOpenFile: "Datei zum Bearbeiten öffnen (BMP, BIN, ZX7)",
+  editorNewBlank: "Neues leeres Bild"
 };
 
 export default de;

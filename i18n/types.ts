@@ -264,4 +264,9 @@ export interface Translation {
   editorBmpPickerTitle: string;
   editorBmpDoubled: string;
   editorBmpResult: string;
+  orDivider: string;
+  editorCardTitle: string;
+  editorCardDesc: string;
+  editorOpenFile: string;
+  editorNewBlank: string;
 }

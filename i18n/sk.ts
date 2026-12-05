@@ -265,7 +265,12 @@ const sk: Translation = {
   editorBinMissing: "súbor je o {n} bajtov kratší, chýbajúca časť zostane prázdna.",
   editorBmpPickerTitle: "Veľkosť obrázka: {w}×{h}. V akom režime ho otvoriť?",
   editorBmpDoubled: "Uložené s pixelmi 2:1 (každý pixel TVC má šírku 2 pixelov BMP)",
-  editorBmpResult: "V editore: {w}×{h} pixelov TVC"
+  editorBmpResult: "V editore: {w}×{h} pixelov TVC",
+  orDivider: "alebo",
+  editorCardTitle: "Pixelový editor",
+  editorCardDesc: "Kresli priamo pixelmi TVC alebo pokračuj v úprave skôr uloženého obrázka.",
+  editorOpenFile: "Otvoriť súbor na úpravu (BMP, BIN, ZX7)",
+  editorNewBlank: "Nový prázdny obrázok"
 };
 
 export default sk;

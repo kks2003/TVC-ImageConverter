@@ -265,7 +265,12 @@ const ro: Translation = {
   editorBinMissing: "fișierul are cu {n} octeți mai puțin, partea lipsă rămâne goală.",
   editorBmpPickerTitle: "Dimensiunea imaginii: {w}×{h}. În ce mod să o deschid?",
   editorBmpDoubled: "Salvat cu pixeli 2:1 (fiecare pixel TVC are lățimea a 2 pixeli BMP)",
-  editorBmpResult: "În editor: {w}×{h} pixeli TVC"
+  editorBmpResult: "În editor: {w}×{h} pixeli TVC",
+  orDivider: "sau",
+  editorCardTitle: "Editor de pixeli",
+  editorCardDesc: "Desenează direct cu pixeli TVC sau continuă editarea unei imagini salvate anterior.",
+  editorOpenFile: "Deschide un fișier pentru editare (BMP, BIN, ZX7)",
+  editorNewBlank: "Imagine nouă goală"
 };
 
 export default ro;
