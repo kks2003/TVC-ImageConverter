@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { paintMask } from '../services/convert';
 
 interface RegionPaintOverlayProps {
@@ -18,6 +18,12 @@ interface RegionPaintOverlayProps {
 const RegionPaintOverlay: React.FC<RegionPaintOverlayProps> = ({ mask, w, h, pixelAspectX, brush, version, onStrokeEnd, title }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stroke = useRef<{ value: 0 | 1; x: number; y: number } | null>(null);
+  // Brush outline under the pointer (CSS px relative to the overlay).
+  const [cursor, setCursor] = useState<{ x: number; y: number; r: number } | null>(null);
+  const trackCursor = (e: React.PointerEvent) => {
+    const rect = canvasRef.current!.getBoundingClientRect();
+    setCursor({ x: e.clientX - rect.left, y: e.clientY - rect.top, r: (brush * rect.height) / h });
+  };
 
   const draw = () => {
     const c = canvasRef.current;
@@ -52,6 +58,7 @@ const RegionPaintOverlay: React.FC<RegionPaintOverlayProps> = ({ mask, w, h, pix
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
   return (
+    <>
     <canvas
       ref={canvasRef}
       width={w}
@@ -72,7 +79,9 @@ const RegionPaintOverlay: React.FC<RegionPaintOverlayProps> = ({ mask, w, h, pix
         paintMask(mask, w, h, p.x, p.y, brush, stroke.current.value, pixelAspectX);
         draw();
       }}
-      onPointerMove={(e) => { if (stroke.current) { const p = toPixel(e); paintTo(p.x, p.y); } }}
+      onPointerMove={(e) => { trackCursor(e); if (stroke.current) { const p = toPixel(e); paintTo(p.x, p.y); } }}
+      onPointerEnter={trackCursor}
+      onPointerLeave={() => setCursor(null)}
       onPointerUp={(e) => {
         if (!stroke.current) return;
         stroke.current = null;
@@ -81,6 +90,14 @@ const RegionPaintOverlay: React.FC<RegionPaintOverlayProps> = ({ mask, w, h, pix
       }}
       onPointerCancel={() => { if (stroke.current) { stroke.current = null; onStrokeEnd(); } }}
     />
+    {cursor && (
+      <div
+        data-testid="region-brush-cursor"
+        className="absolute pointer-events-none rounded-full border border-white/70 shadow-[0_0_0_1px_rgba(0,0,0,0.6)] bg-pink-400/10"
+        style={{ left: cursor.x - cursor.r, top: cursor.y - cursor.r, width: cursor.r * 2, height: cursor.r * 2 }}
+      />
+    )}
+    </>
   );
 };
 

@@ -271,7 +271,8 @@ const en: Translation = {
   editorOpenFile: "Open a file for editing (BMP, BIN, ZX7)",
   editorNewBlank: "New blank image",
   sourceOnGithub: "Source code on GitHub",
-  editorTextPixelFont: "Pixel 3×5 (TVC, size 6 = 1×)"
+  editorTextPixelFont: "Pixel 3×5 (TVC, size 6 = 1×)",
+  editorMoveLayer: "Move: drag the whole active layer (e.g. reposition a caption later)"
 };
 
 export default en;

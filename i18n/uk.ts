@@ -272,7 +272,8 @@ const uk: Translation = {
   editorOpenFile: "Відкрити файл для редагування (BMP, BIN, ZX7)",
   editorNewBlank: "Нове порожнє зображення",
   sourceOnGithub: "Вихідний код на GitHub",
-  editorTextPixelFont: "Піксельний 3×5 (TVC, розмір 6 = 1×)"
+  editorTextPixelFont: "Піксельний 3×5 (TVC, розмір 6 = 1×)",
+  editorMoveLayer: "Переміщення: перетягнути весь активний шар (напр. пізніше пересунути напис)"
 };
 
 export default uk;

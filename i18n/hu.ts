@@ -273,7 +273,8 @@ const hu: Translation = {
   editorOpenFile: "Fájl megnyitása szerkesztésre (BMP, BIN, ZX7)",
   editorNewBlank: "Új üres kép",
   sourceOnGithub: "Forráskód a GitHubon",
-  editorTextPixelFont: "Pixel 3×5 (TVC, méret 6 = 1×)"
+  editorTextPixelFont: "Pixel 3×5 (TVC, méret 6 = 1×)",
+  editorMoveLayer: "Mozgatás: az aktív réteg teljes tartalmának húzása (pl. egy felirat utólagos áthelyezése)"
 };
 
 export default hu;

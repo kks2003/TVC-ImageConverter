@@ -272,7 +272,8 @@ const sk: Translation = {
   editorOpenFile: "Otvoriť súbor na úpravu (BMP, BIN, ZX7)",
   editorNewBlank: "Nový prázdny obrázok",
   sourceOnGithub: "Zdrojový kód na GitHube",
-  editorTextPixelFont: "Pixel 3×5 (TVC, veľkosť 6 = 1×)"
+  editorTextPixelFont: "Pixel 3×5 (TVC, veľkosť 6 = 1×)",
+  editorMoveLayer: "Presun: potiahni celú aktívnu vrstvu (napr. neskôr presunúť nápis)"
 };
 
 export default sk;

@@ -206,3 +206,6 @@ If an opened BIN (or ZX7) file matches none of the full-screen formats (e.g. an 
 
 ### 5.11. Starting the Pixel Editor from the start page
 Below the image upload area on the start page there is a separate **Pixel Editor** card. **Open a file for editing** loads a previously saved BMP, BIN or ZX7 file straight into the editor, without conversion. The **New blank image** tiles open an empty canvas in the chosen mode (16 colours 128×240, 4 colours 256×240, 2 colours 512×240, TVC256k++ 256×240).
+
+### 5.12. Text: preview, own layer, moving
+With the text tool the caption follows the mouse as a ghost, so you see where it will land. Every text is placed on a new layer named after the text. After placing, press on the text to drag it, or nudge it with the arrow keys; Enter or a click elsewhere commits it, Esc removes it (with its layer). Later, the **Move** tool drags the whole active layer, so a caption can be repositioned at any time. In the converter's region painting a faint circle shows the brush position and size.

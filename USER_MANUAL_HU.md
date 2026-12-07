@@ -216,3 +216,6 @@ Ha a megnyitott BIN (vagy ZX7) fájl mérete nem egyezik egyik teljes képernyő
 
 ### 5.11. A Pixel Szerkesztő indítása a kezdőoldalról
 A kezdőoldalon a képfeltöltő alatt külön **Pixel Szerkesztő** kártya található. A **Fájl megnyitása szerkesztésre** gombbal egy korábban mentett BMP, BIN vagy ZX7 fájl közvetlenül a szerkesztőbe töltődik, konvertálás nélkül. Az **Új üres kép** csempékkel üres rajzlap nyitható a választott módban (16 szín 128×240, 4 szín 256×240, 2 szín 512×240, TVC256k++ 256×240).
+
+### 5.12. Szöveg: előnézet, saját réteg, mozgatás
+A szöveg eszköznél a felirat halványan követi az egeret, így lerakás előtt látszik a helye. Minden felirat automatikusan új rétegre kerül, a réteg neve maga a szöveg. Lerakás után a feliratra kattintva húzható, a nyilakkal léptethető; Enter vagy egy máshova kattintás véglegesíti, az Esc törli (a rétegével együtt). Utólag a **Mozgatás** eszközzel az aktív réteg teljes tartalma arrébb húzható, így egy felirat bármikor áthelyezhető. A konverter régiófestésénél egy halvány kör mutatja az ecset helyét és méretét.

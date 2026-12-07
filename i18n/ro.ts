@@ -272,7 +272,8 @@ const ro: Translation = {
   editorOpenFile: "Deschide un fișier pentru editare (BMP, BIN, ZX7)",
   editorNewBlank: "Imagine nouă goală",
   sourceOnGithub: "Cod sursă pe GitHub",
-  editorTextPixelFont: "Pixel 3×5 (TVC, mărime 6 = 1×)"
+  editorTextPixelFont: "Pixel 3×5 (TVC, mărime 6 = 1×)",
+  editorMoveLayer: "Mutare: trage tot stratul activ (de ex. pentru a muta ulterior un text)"
 };
 
 export default ro;

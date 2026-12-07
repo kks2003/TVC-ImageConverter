@@ -1074,6 +1074,7 @@ const App: React.FC = () => {
           copy: t.editorCopy,
           paste: t.editorPaste,
           eraser: t.editorEraser,
+          moveLayer: t.editorMoveLayer,
           layers: t.editorLayers,
           layerBase: t.editorLayerBase,
           layerName: t.editorLayerName,

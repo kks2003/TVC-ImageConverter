@@ -272,7 +272,8 @@ const ru: Translation = {
   editorOpenFile: "Открыть файл для редактирования (BMP, BIN, ZX7)",
   editorNewBlank: "Новое пустое изображение",
   sourceOnGithub: "Исходный код на GitHub",
-  editorTextPixelFont: "Пиксельный 3×5 (TVC, размер 6 = 1×)"
+  editorTextPixelFont: "Пиксельный 3×5 (TVC, размер 6 = 1×)",
+  editorMoveLayer: "Перемещение: перетащить весь активный слой (напр. переставить надпись позже)"
 };
 
 export default ru;

@@ -2,7 +2,7 @@ import React, { useRef, useEffect, useState, useCallback } from 'react';
 import {
   ArrowLeft, Pencil, Minus, Square, Circle, PaintBucket,
   ZoomIn, ZoomOut, Download, FolderOpen, Grid3x3, LayoutGrid, Crop, RotateCcw, Undo2, Redo2, Eye, EyeOff, Languages,
-  FlipHorizontal, FlipVertical, ArrowUp, ArrowDown, ArrowRight, Check, X as XIcon, Type, Stamp, Copy, ClipboardPaste, Eraser, Layers as LayersIcon, Plus, Trash2, Merge, ChevronUp, ChevronDown
+  FlipHorizontal, FlipVertical, ArrowUp, ArrowDown, ArrowRight, Check, X as XIcon, Type, Stamp, Copy, ClipboardPaste, Eraser, Move, Layers as LayersIcon, Plus, Trash2, Merge, ChevronUp, ChevronDown
 } from 'lucide-react';
 import { EMPTY_PIXEL, Layer, LayerSnapshot, compositeLayers, mergeDown, newEmptyLayer, restoreLayers, snapshotLayers } from './services/editorLayers';
 import { rasterizeText, TextFont } from './services/textRaster';
@@ -12,7 +12,7 @@ import { decompressZX7 } from './services/zx7';
 
 // --- Types -------------------------------------------------------------
 
-export type EditorTool = 'pencil' | 'eraser' | 'line' | 'rect' | 'rect-filled' | 'ellipse' | 'fill' | 'select' | 'text';
+export type EditorTool = 'pencil' | 'eraser' | 'move' | 'line' | 'rect' | 'rect-filled' | 'ellipse' | 'fill' | 'select' | 'text';
 
 export interface PixelEditorLabels {
   back?: string;
@@ -88,6 +88,7 @@ export interface PixelEditorLabels {
   copy?: string;
   paste?: string;
   eraser?: string;
+  moveLayer?: string;
   layers?: string;
   layerBase?: string;
   layerName?: string;
@@ -316,6 +317,8 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
     lastY: number;
   } | null>(null);
   const panState = useRef<{ startClientX: number; startClientY: number; startScrollLeft: number; startScrollTop: number } | null>(null);
+  // Move tool: drags the whole active layer (contents shifted, edges cleared).
+  const moveState = useRef<{ startX: number; startY: number; dx: number; dy: number; orig: Uint8Array; empty: number } | null>(null);
 
   // --- Undo / Redo (snapshot-based, capped history) ---
   const UNDO_LIMIT = 20;
@@ -613,12 +616,17 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
 
   // Side effects live outside setState updaters (React may run updaters
   // twice in development, which used to record two undo steps).
+  // Set while placed text floats on its own new layer: the state before the
+  // layer was added, so commit records one undo step and Esc removes the layer.
+  const textLayerUndo = useRef<LayerSnapshot | null>(null);
+
   const commitFloat = useCallback(() => {
     const prev = floatSelRef.current;
     if (!prev) return;
     // Undo snapshot taken here (not at lift time) so the entire
     // cut-and-move collapses into one undoable step.
-    undoStack.current.push(takeSnapshot(snapshotBeforeLift.current ?? undefined));
+    undoStack.current.push(textLayerUndo.current ?? takeSnapshot(snapshotBeforeLift.current ?? undefined));
+    textLayerUndo.current = null;
     if (undoStack.current.length > UNDO_LIMIT) undoStack.current.shift();
     redoStack.current = [];
     snapshotBeforeLift.current = null;
@@ -633,7 +641,11 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
 
   const cancelFloat = useCallback(() => {
     if (!floatSelRef.current) return;
-    if (snapshotBeforeLift.current) {
+    if (textLayerUndo.current) {
+      applySnapshot(textLayerUndo.current); // drops the text's new layer too
+      textLayerUndo.current = null;
+      snapshotBeforeLift.current = null;
+    } else if (snapshotBeforeLift.current) {
       bufferRef.current = new Uint8Array(snapshotBeforeLift.current);
       snapshotBeforeLift.current = null;
     }
@@ -647,7 +659,8 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
   const commitFloatNow = () => {
     const fs = floatSelRef.current;
     if (!fs) return;
-    undoStack.current.push(takeSnapshot(snapshotBeforeLift.current ?? undefined));
+    undoStack.current.push(textLayerUndo.current ?? takeSnapshot(snapshotBeforeLift.current ?? undefined));
+    textLayerUndo.current = null;
     if (undoStack.current.length > UNDO_LIMIT) undoStack.current.shift();
     redoStack.current = [];
     snapshotBeforeLift.current = null;
@@ -656,12 +669,14 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
   };
 
   // Puts new floating content on the canvas (text, pasted clip).
-  const startFloat = (fs: NonNullable<typeof floatSel>) => {
+  // keepTool: placed text stays under the text tool (no toolbar change, so the
+  // canvas doesn't jump); other floats switch to the select tool.
+  const startFloat = (fs: NonNullable<typeof floatSel>, keepTool = false) => {
     commitFloatNow();
     snapshotBeforeLift.current = new Uint8Array(bufferRef.current);
     floatSelRef.current = fs;
     setFloatSel(fs);
-    setTool('select');
+    if (!keepTool) setTool('select');
     commitRedraw();
     drawSelOverlay(fs);
     setHistoryTick(t => t + 1);
@@ -694,13 +709,35 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
     startFloat({ x: at.x, y: at.y, w: clip.w, h: clip.h, data: new Uint8Array(clip.data), opaque: clip.opaque ? new Uint8Array(clip.opaque) : undefined, origX: at.x, origY: at.y });
   };
 
+  // Ghost of the text under the cursor while the text tool is active.
+  const textPreview = React.useMemo(
+    () => (tool === 'text' ? rasterizeText(textValue, textSize, textFont, textBold, pixelAspectX) : null),
+    [tool, textValue, textSize, textFont, textBold, pixelAspectX]);
+  const showTextGhost = (px: { x: number; y: number } | null) => {
+    if (!textPreview || !px || floatSelRef.current) { if (!floatSelRef.current) clearOverlay(); return; }
+    const r = textPreview;
+    drawSelOverlay({ x: px.x, y: px.y, w: r.w, h: r.h, data: new Uint8Array(r.w * r.h).fill(primaryColor), opaque: r.opaque, origX: px.x, origY: px.y });
+  };
+  useEffect(() => { if (tool !== 'text' && !floatSelRef.current) clearOverlay(); }, [tool, clearOverlay]);
+
   const placeText = (x: number, y: number, colorIdx: number) => {
     const r = rasterizeText(textValue, textSize, textFont, textBold, pixelAspectX);
     if (!r) return;
     const data = new Uint8Array(r.w * r.h).fill(colorIdx);
     // Leave the text box so Enter / arrows / S act on the placed text.
     if (isTypingTarget(document.activeElement)) (document.activeElement as HTMLElement).blur();
-    startFloat({ x, y, w: r.w, h: r.h, data, opaque: r.opaque, origX: x, origY: y });
+    // Every text gets its own layer (named after the text), above the active
+    // one, so it can be moved, hidden or deleted later on its own.
+    if (floatSelRef.current) { commitFloatNow(); setFloatSel(null); clearOverlay(); }
+    const before = takeSnapshot();
+    const id = nextLayerId.current++;
+    const at = activeLayerRef.current + 1;
+    const name = textValue.replace(/\s+/g, ' ').trim().slice(0, 24);
+    layersRef.current = [...layersRef.current.slice(0, at), { ...newEmptyLayer(id, name, width * height) }, ...layersRef.current.slice(at)];
+    activeLayerRef.current = at;
+    setLayersVersion(v => v + 1);
+    startFloat({ x, y, w: r.w, h: r.h, data, opaque: r.opaque, origX: x, origY: y }, true);
+    textLayerUndo.current = before;
   };
 
   useEffect(() => {
@@ -764,7 +801,22 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
     clearOverlay();
 
     if (tool === 'text') {
+      // Pressing on the floating text drags it; anywhere else places the
+      // current text there (the previous one is committed first).
+      const fs = floatSelRef.current;
+      if (fs && px.x >= fs.x && px.x < fs.x + fs.w && px.y >= fs.y && px.y < fs.y + fs.h) {
+        selDragRef.current = { mode: 'move', startX: px.x, startY: px.y, curX: px.x, curY: px.y, grabDX: px.x - fs.x, grabDY: px.y - fs.y };
+        return;
+      }
+      if (fs) { commitFloat(); }
       placeText(px.x, px.y, colorIdx);
+      return;
+    }
+
+    if (tool === 'move') {
+      if (floatSelRef.current) { commitFloat(); }
+      pushUndo();
+      moveState.current = { startX: px.x, startY: px.y, dx: 0, dy: 0, orig: new Uint8Array(bufferRef.current), empty: activeLayerRef.current > 0 ? EMPTY_PIXEL : blankIdx };
       return;
     }
 
@@ -820,16 +872,38 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
     const px = clientToPixel(e);
     setHoverPixel(px);
 
+    const mv = moveState.current;
+    if (mv) {
+      if (!px) return;
+      const dx = px.x - mv.startX, dy = px.y - mv.startY;
+      if (dx === mv.dx && dy === mv.dy) return;
+      mv.dx = dx; mv.dy = dy;
+      const dst = new Uint8Array(mv.orig.length).fill(mv.empty);
+      for (let y = 0; y < height; y++) {
+        const sy = y - dy;
+        if (sy < 0 || sy >= height) continue;
+        for (let x = 0; x < width; x++) {
+          const sx = x - dx;
+          if (sx >= 0 && sx < width) dst[y * width + x] = mv.orig[sy * width + sx];
+        }
+      }
+      bufferRef.current = dst;
+      commitRedraw();
+      return;
+    }
+    if (tool === 'text' && !selDragRef.current && !drawState.current) showTextGhost(px);
+
     const sd = selDragRef.current;
     if (sd) {
       if (!px) return;
       if (sd.mode === 'marquee') {
         sd.curX = px.x; sd.curY = px.y;
         drawSelOverlay(null, { x0: sd.startX, y0: sd.startY, x1: px.x, y1: px.y });
-      } else if (floatSel) {
+      } else if (floatSelRef.current) {
+        const cur = floatSelRef.current;
         const nx = px.x - sd.grabDX, ny = px.y - sd.grabDY;
-        if (nx !== floatSel.x || ny !== floatSel.y) {
-          const moved = { ...floatSel, x: nx, y: ny };
+        if (nx !== cur.x || ny !== cur.y) {
+          const moved = { ...cur, x: nx, y: ny };
           floatSelRef.current = moved;
           setFloatSel(moved);
           drawSelOverlay(moved);
@@ -860,10 +934,12 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
       drawOverlayPreview(ds.startX, ds.startY, px.x, px.y, colorIdx, ds.tool, thickness);
       ds.lastX = px.x; ds.lastY = px.y;
     }
-  }, [clientToPixel, primaryColor, secondaryColor, thickness, width, height, commitRedraw, drawOverlayPreview, floatSel, drawSelOverlay, checkerFill, blankIdx]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clientToPixel, primaryColor, secondaryColor, thickness, width, height, commitRedraw, drawOverlayPreview, floatSel, drawSelOverlay, checkerFill, blankIdx, tool, textPreview]);
 
   const endDraw = useCallback(() => {
     panState.current = null;
+    if (moveState.current) { moveState.current = null; return; }
 
     const sd = selDragRef.current;
     if (sd) {
@@ -1138,7 +1214,7 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
     commitRedraw();
   };
   const layerLabel = (layer: Layer, index: number) =>
-    index === 0 ? (l.layerBase || 'Background') : `${l.layerName || 'Layer'} ${layer.id}`;
+    index === 0 ? (l.layerBase || 'Background') : layer.name ? `"${layer.name}"` : `${l.layerName || 'Layer'} ${layer.id}`;
 
   const performReset = () => {
     pushUndo();
@@ -1192,6 +1268,7 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
               ['fill', PaintBucket, l.fill || 'Fill'],
               ['select', Crop, l.select || 'Select / move a rectangular area'],
               ['text', Type, l.text || 'Text'],
+              ['move', Move, l.moveLayer || 'Move the active layer'],
             ] as [EditorTool, typeof Pencil, string][]).map(([id, Icon, title]) => (
               <button
                 key={id}
@@ -1530,7 +1607,7 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
           onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
           onMouseUp={endDraw}
-          onMouseLeave={() => { setHoverPixel(null); endDraw(); }}
+          onMouseLeave={() => { setHoverPixel(null); endDraw(); if (tool === 'text' && !floatSelRef.current) clearOverlay(); }}
           onContextMenu={e => e.preventDefault()}
         >
           <div className="relative inline-block m-8" style={{ width: cssW, height: cssH }}>

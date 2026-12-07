@@ -271,4 +271,5 @@ export interface Translation {
   editorNewBlank: string;
   sourceOnGithub: string;
   editorTextPixelFont: string;
+  editorMoveLayer: string;
 }
