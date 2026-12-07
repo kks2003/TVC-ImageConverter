@@ -270,7 +270,8 @@ const en: Translation = {
   editorCardDesc: "Draw directly with TVC pixels, or keep editing an image you saved earlier.",
   editorOpenFile: "Open a file for editing (BMP, BIN, ZX7)",
   editorNewBlank: "New blank image",
-  sourceOnGithub: "Source code on GitHub"
+  sourceOnGithub: "Source code on GitHub",
+  editorTextPixelFont: "Pixel 3×5 (TVC, size 6 = 1×)"
 };
 
 export default en;

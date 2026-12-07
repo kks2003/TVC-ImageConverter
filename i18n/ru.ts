@@ -271,7 +271,8 @@ const ru: Translation = {
   editorCardDesc: "Рисуйте прямо пикселями TVC или продолжайте редактировать ранее сохранённое изображение.",
   editorOpenFile: "Открыть файл для редактирования (BMP, BIN, ZX7)",
   editorNewBlank: "Новое пустое изображение",
-  sourceOnGithub: "Исходный код на GitHub"
+  sourceOnGithub: "Исходный код на GitHub",
+  editorTextPixelFont: "Пиксельный 3×5 (TVC, размер 6 = 1×)"
 };
 
 export default ru;

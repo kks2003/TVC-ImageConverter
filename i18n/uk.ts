@@ -271,7 +271,8 @@ const uk: Translation = {
   editorCardDesc: "Малюйте безпосередньо пікселями TVC або продовжуйте редагувати раніше збережене зображення.",
   editorOpenFile: "Відкрити файл для редагування (BMP, BIN, ZX7)",
   editorNewBlank: "Нове порожнє зображення",
-  sourceOnGithub: "Вихідний код на GitHub"
+  sourceOnGithub: "Вихідний код на GitHub",
+  editorTextPixelFont: "Піксельний 3×5 (TVC, розмір 6 = 1×)"
 };
 
 export default uk;

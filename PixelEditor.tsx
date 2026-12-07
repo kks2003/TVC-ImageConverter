@@ -83,6 +83,7 @@ export interface PixelEditorLabels {
   textFont?: string;
   textBold?: string;
   textHint?: string;
+  textPixelFont?: string;
   stamp?: string;
   copy?: string;
   paste?: string;
@@ -535,8 +536,9 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
   const clipboardRef = useRef<{ w: number; h: number; data: Uint8Array; opaque?: Uint8Array } | null>(null);
   const [hasClip, setHasClip] = useState(false);
   const [textValue, setTextValue] = useState('TVC');
-  const [textSize, setTextSize] = useState(12);
-  const [textFont, setTextFont] = useState<TextFont>('mono');
+  // 16-colour mode defaults to the readable Sniper-TVC 3x5 pixel font at 1x.
+  const [textSize, setTextSize] = useState(mode === 'tvc-16' ? 6 : 12);
+  const [textFont, setTextFont] = useState<TextFont>(mode === 'tvc-16' ? 'pixel' : 'mono');
   const [textBold, setTextBold] = useState(true);
   const selDragRef = useRef<{ mode: 'marquee' | 'move'; startX: number; startY: number; curX: number; curY: number; grabDX: number; grabDY: number } | null>(null);
   const blankIdx = selectableColors[0] ?? 0;
@@ -1319,6 +1321,7 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
             <label className="flex items-center gap-1.5 text-slate-300">
               {l.textFont || 'Font'}
               <select value={textFont} onChange={e => setTextFont(e.target.value as TextFont)} className="bg-slate-900 border border-slate-700 rounded-md px-1.5 py-1 text-slate-100">
+                <option value="pixel">{l.textPixelFont || 'Pixel 3×5 (TVC)'}</option>
                 <option value="mono">Mono</option>
                 <option value="sans">Sans</option>
               </select>

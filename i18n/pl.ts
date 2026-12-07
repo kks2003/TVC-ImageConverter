@@ -271,7 +271,8 @@ const pl: Translation = {
   editorCardDesc: "Rysuj bezpośrednio pikselami TVC albo kontynuuj edycję wcześniej zapisanego obrazu.",
   editorOpenFile: "Otwórz plik do edycji (BMP, BIN, ZX7)",
   editorNewBlank: "Nowy pusty obraz",
-  sourceOnGithub: "Kod źródłowy na GitHubie"
+  sourceOnGithub: "Kod źródłowy na GitHubie",
+  editorTextPixelFont: "Pixel 3×5 (TVC, rozmiar 6 = 1×)"
 };
 
 export default pl;

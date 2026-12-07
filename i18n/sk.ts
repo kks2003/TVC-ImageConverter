@@ -271,7 +271,8 @@ const sk: Translation = {
   editorCardDesc: "Kresli priamo pixelmi TVC alebo pokračuj v úprave skôr uloženého obrázka.",
   editorOpenFile: "Otvoriť súbor na úpravu (BMP, BIN, ZX7)",
   editorNewBlank: "Nový prázdny obrázok",
-  sourceOnGithub: "Zdrojový kód na GitHube"
+  sourceOnGithub: "Zdrojový kód na GitHube",
+  editorTextPixelFont: "Pixel 3×5 (TVC, veľkosť 6 = 1×)"
 };
 
 export default sk;

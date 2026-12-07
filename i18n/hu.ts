@@ -272,7 +272,8 @@ const hu: Translation = {
   editorCardDesc: "Rajzolj közvetlenül TVC pixelekkel, vagy folytasd egy korábban mentett kép szerkesztését.",
   editorOpenFile: "Fájl megnyitása szerkesztésre (BMP, BIN, ZX7)",
   editorNewBlank: "Új üres kép",
-  sourceOnGithub: "Forráskód a GitHubon"
+  sourceOnGithub: "Forráskód a GitHubon",
+  editorTextPixelFont: "Pixel 3×5 (TVC, méret 6 = 1×)"
 };
 
 export default hu;

@@ -1069,6 +1069,7 @@ const App: React.FC = () => {
           textFont: t.editorTextFont,
           textBold: t.editorTextBold,
           textHint: t.editorTextHint,
+          textPixelFont: t.editorTextPixelFont,
           stamp: t.editorStamp,
           copy: t.editorCopy,
           paste: t.editorPaste,

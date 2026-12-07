@@ -271,7 +271,8 @@ const ro: Translation = {
   editorCardDesc: "Desenează direct cu pixeli TVC sau continuă editarea unei imagini salvate anterior.",
   editorOpenFile: "Deschide un fișier pentru editare (BMP, BIN, ZX7)",
   editorNewBlank: "Imagine nouă goală",
-  sourceOnGithub: "Cod sursă pe GitHub"
+  sourceOnGithub: "Cod sursă pe GitHub",
+  editorTextPixelFont: "Pixel 3×5 (TVC, mărime 6 = 1×)"
 };
 
 export default ro;
