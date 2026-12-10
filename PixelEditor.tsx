@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { EMPTY_PIXEL, Layer, LayerSnapshot, compositeLayers, mergeDown, newEmptyLayer, restoreLayers, snapshotLayers } from './services/editorLayers';
 import { rasterizeText, TextFont } from './services/textRaster';
-import { decodeTVCBmp, decodeTVCBmpAs, guessBmpLayout, readBmpInfo, bmpColorStats, usesOnlyTvcColors, nearestIndexForRgb, decodeTVCBin, BIN_SIZES, BIN_PIXELS_PER_BYTE, binByteSize, DecodedTVCImage, TVCEditorMode } from './services/bmpEncoder';
+import { normalizeBmp, decodeTVCBmp, decodeTVCBmpAs, guessBmpLayout, readBmpInfo, bmpColorStats, usesOnlyTvcColors, nearestIndexForRgb, decodeTVCBin, BIN_SIZES, BIN_PIXELS_PER_BYTE, binByteSize, DecodedTVCImage, TVCEditorMode } from './services/bmpEncoder';
 import { guessBinLayout, sizeForMode } from './services/binGuess';
 import { decompressZX7 } from './services/zx7';
 
@@ -1067,10 +1067,12 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
   const openFile = (file: File) => {
     const reader = new FileReader();
     reader.onload = () => {
-      const buffer = reader.result as ArrayBuffer;
+      let buffer = reader.result as ArrayBuffer;
       const bytes = new Uint8Array(buffer);
 
       if (bytes[0] === 0x42 && bytes[1] === 0x4D) { // "BM" magic
+        // Other programs' paletted BMPs: use their real colours (see normalizeBmp).
+        buffer = normalizeBmp(buffer);
         // Pass the current mode as a hint: a 256-wide 24bpp BMP is
         // inherently ambiguous between "tvc-16, pre-doubled" and "tvc-4,
         // native" - trust the session you're already in.

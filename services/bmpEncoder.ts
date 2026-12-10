@@ -646,3 +646,51 @@ export const usesOnlyTvcColors = (stats: { rgb: number }[], palette: string[]): 
 // Nearest palette index for a 0xRRGGBB colour (2,2,2 -> 15, the transparent marker).
 export const nearestIndexForRgb = (rgb: number, palette: string[]): number =>
   nearestPaletteIndex((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, palette.map(hexToRgbLocal));
+
+// Paletted BMPs (1/4/8-bit) from other programs carry their own colour
+// table. Except for this app's TVC256k export (4-bit with exactly the TVC
+// IRGB palette, whose nibbles are TVC colour codes), they are converted to an
+// equivalent 24-bit BMP so every later step sees their real colours (and the
+// colour mapping dialog can offer TVC colours for them). Anything else is
+// returned unchanged.
+export const normalizeBmp = (buffer: ArrayBuffer): ArrayBuffer => {
+  if (buffer.byteLength < 54) return buffer;
+  const v = new DataView(buffer);
+  if (v.getUint8(0) !== 0x42 || v.getUint8(1) !== 0x4D) return buffer;
+  const dataOffset = v.getUint32(10, true), hdrSize = v.getUint32(14, true);
+  const W = v.getInt32(18, true), rawH = v.getInt32(22, true), H = Math.abs(rawH);
+  const bpp = v.getUint16(28, true), compression = v.getUint32(30, true);
+  if (![1, 4, 8].includes(bpp) || compression !== 0 || W <= 0 || H === 0) return buffer;
+  const nColors = v.getUint32(46, true) || (1 << bpp);
+  const palOff = 14 + hdrSize;
+  if (palOff + nColors * 4 > buffer.byteLength) return buffer;
+  const pal: number[][] = [];
+  for (let i = 0; i < nColors; i++) pal.push([v.getUint8(palOff + i * 4 + 2), v.getUint8(palOff + i * 4 + 1), v.getUint8(palOff + i * 4)]);
+  const isTvcIrgb = bpp === 4 && nColors === 16 && IRGB_PALETTE_RGB.every((c, i) => c.r === pal[i][0] && c.g === pal[i][1] && c.b === pal[i][2]);
+  if (isTvcIrgb) return buffer;
+
+  const srcRow = Math.floor((bpp * W + 31) / 32) * 4;
+  if (dataOffset + srcRow * H > buffer.byteLength) return buffer;
+  const src = new Uint8Array(buffer, dataOffset);
+  const dstRow = Math.floor((24 * W + 31) / 32) * 4;
+  const out = new ArrayBuffer(54 + dstRow * H);
+  const o = new DataView(out);
+  o.setUint8(0, 0x42); o.setUint8(1, 0x4D); o.setUint32(2, out.byteLength, true); o.setUint32(10, 54, true);
+  o.setUint32(14, 40, true); o.setInt32(18, W, true); o.setInt32(22, H, true); o.setUint16(26, 1, true);
+  o.setUint16(28, 24, true); o.setUint32(34, dstRow * H, true); o.setInt32(38, 2835, true); o.setInt32(42, 2835, true);
+  const dst = new Uint8Array(out, 54);
+  const perByte = 8 / bpp, mask = (1 << bpp) - 1;
+  for (let y = 0; y < H; y++) {
+    // Keep the row order: write bottom-up, reading the source row that is
+    // visually at the same height.
+    const sy = rawH < 0 ? (H - 1 - y) : y;
+    for (let x = 0; x < W; x++) {
+      const byte = src[sy * srcRow + Math.floor(x / perByte)];
+      const idx = (byte >> ((perByte - 1 - (x % perByte)) * bpp)) & mask;
+      const c = pal[idx] ?? [0, 0, 0];
+      const d = y * dstRow + x * 3;
+      dst[d] = c[2]; dst[d + 1] = c[1]; dst[d + 2] = c[0];
+    }
+  }
+  return out;
+};

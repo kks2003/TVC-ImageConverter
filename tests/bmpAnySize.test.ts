@@ -77,3 +77,45 @@ describe('BMP colour mapping', () => {
     expect(nearestIndexForRgb(0x020202, FIXED_PALETTE)).toBe(15);
   });
 });
+
+import { normalizeBmp, readBmpInfo as info2, decodeTVCBmp } from '../services/bmpEncoder';
+
+// Minimal paletted BMP writer for tests (bottom-up, BI_RGB).
+const palettedBmp = (w: number, h: number, bpp: 1 | 4 | 8, pal: number[][], px: (x: number, y: number) => number) => {
+  const n = pal.length, row = Math.floor((bpp * w + 31) / 32) * 4, off = 54 + n * 4;
+  const buf = new ArrayBuffer(off + row * h), v = new DataView(buf), d = new Uint8Array(buf);
+  d[0] = 0x42; d[1] = 0x4d; v.setUint32(2, buf.byteLength, true); v.setUint32(10, off, true); v.setUint32(14, 40, true);
+  v.setInt32(18, w, true); v.setInt32(22, h, true); v.setUint16(26, 1, true); v.setUint16(28, bpp, true); v.setUint32(46, n, true);
+  pal.forEach((c, i) => { d[54 + i * 4] = c[2]; d[55 + i * 4] = c[1]; d[56 + i * 4] = c[0]; });
+  const per = 8 / bpp;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const r = h - 1 - y; d[off + r * row + Math.floor(x / per)] |= px(x, y) << ((per - 1 - (x % per)) * bpp);
+  }
+  return buf;
+};
+
+describe('paletted BMPs from other programs', () => {
+  const pal = [[248, 246, 251], [11, 5, 2], [183, 126, 10], [250, 0, 0]];
+  it('4-bit with its own palette becomes 24-bit with the real colours', () => {
+    const buf = normalizeBmp(palettedBmp(6, 3, 4, pal, (x, y) => (x + y) % 4));
+    expect(info2(buf)).toMatchObject({ width: 6, height: 3, bpp: 24 });
+    const stats = bmpColorStats(buf)!;
+    expect(stats.map((s) => s.rgb).sort()).toEqual([0xf8f6fb, 0x0b0502, 0xb77e0a, 0xfa0000].sort());
+    expect(usesOnlyTvcColors(stats, FIXED_PALETTE)).toBe(false); // -> the colour dialog will ask
+    // top-left pixel (x=0,y=0) is palette entry 0
+    const d = decodeTVCBmpAs(buf, FIXED_PALETTE, 'tvc-16', false, new Map([[0xf8f6fb, 14], [0x0b0502, 0], [0xb77e0a, 9], [0xfa0000, 5]]))!;
+    expect(Array.from(d.indices.slice(0, 6))).toEqual([14, 0, 9, 5, 14, 0]);
+  });
+  it('8-bit and 1-bit are converted too', () => {
+    const b8 = normalizeBmp(palettedBmp(5, 2, 8, pal, (x) => x % 4));
+    expect(info2(b8)?.bpp).toBe(24);
+    const b1 = normalizeBmp(palettedBmp(9, 2, 1, [[0, 0, 0], [255, 255, 255]], (x) => x & 1));
+    expect(bmpColorStats(b1)!.length).toBe(2);
+    expect(usesOnlyTvcColors(bmpColorStats(b1)!, FIXED_PALETTE)).toBe(true); // black/white are TVC colours
+  });
+  it("leaves this app's own TVC256k 4-bit export alone", async () => {
+    const own = await encodeBMP4bpp(256, 240, pattern(256, 240, ALL)).arrayBuffer();
+    expect(normalizeBmp(own)).toBe(own);
+    expect(decodeTVCBmp(own, FIXED_PALETTE)!.mode).toBe('tvc256k');
+  });
+});
