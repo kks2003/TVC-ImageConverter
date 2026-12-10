@@ -370,6 +370,7 @@ export const readBmpInfo = (buffer: ArrayBuffer): BmpInfo | null => {
 // the 16-colour image was saved with 2:1 (pre-doubled) pixels.
 export const decodeTVCBmpAs = (
   buffer: ArrayBuffer, palette: string[], mode: TVCEditorMode, doubled = false,
+  colorMap?: Map<number, number>, // 0xRRGGBB -> palette index (15 = transparent); others: nearest
 ): DecodedTVCImage | null => {
   const info = readBmpInfo(buffer);
   if (!info) return null;
@@ -398,7 +399,7 @@ export const decodeTVCBmpAs = (
   const indices = new Uint8Array(w * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) {
     const { r, g, b } = sampleRGB24(data, rowSize, H, topDown, x * step, y);
-    indices[y * w + x] = nearestPaletteIndex(r, g, b, paletteRgb);
+    indices[y * w + x] = colorMap?.get((r << 16) | (g << 8) | b) ?? nearestPaletteIndex(r, g, b, paletteRgb);
   }
   if (mode === 'tvc-4' || mode === 'tvc-2') {
     const n = mode === 'tvc-4' ? 4 : 2;
@@ -617,3 +618,31 @@ export const encodeEditorBin = (
 
   return buffer;
 };
+// Distinct colours of a 24-bit BMP with their pixel counts, most used first
+// (null for other formats).
+export const bmpColorStats = (buffer: ArrayBuffer): { rgb: number; count: number }[] | null => {
+  const info = readBmpInfo(buffer);
+  if (!info || info.bpp !== 24) return null;
+  const rowSize = Math.floor((24 * info.width + 31) / 32) * 4;
+  if (info.dataOffset + rowSize * info.height > buffer.byteLength) return null;
+  const data = new Uint8Array(buffer, info.dataOffset);
+  const counts = new Map<number, number>();
+  for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
+    const o = y * rowSize + x * 3;
+    const rgb = (data[o + 2] << 16) | (data[o + 1] << 8) | data[o];
+    counts.set(rgb, (counts.get(rgb) ?? 0) + 1);
+  }
+  return Array.from(counts, ([rgb, count]) => ({ rgb, count })).sort((a, b) => b.count - a.count);
+};
+
+// True when every colour is exactly a TVC palette colour (or the 2,2,2
+// transparency marker), i.e. the file was saved with TVC colours.
+export const usesOnlyTvcColors = (stats: { rgb: number }[], palette: string[]): boolean => {
+  const allowed = new Set(palette.map((h) => parseInt(h.slice(1), 16)));
+  allowed.add(0x020202);
+  return stats.every((c) => allowed.has(c.rgb));
+};
+
+// Nearest palette index for a 0xRRGGBB colour (2,2,2 -> 15, the transparent marker).
+export const nearestIndexForRgb = (rgb: number, palette: string[]): number =>
+  nearestPaletteIndex((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, palette.map(hexToRgbLocal));

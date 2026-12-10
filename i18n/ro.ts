@@ -273,7 +273,11 @@ const ro: Translation = {
   editorNewBlank: "Imagine nouă goală",
   sourceOnGithub: "Cod sursă pe GitHub",
   editorTextPixelFont: "Pixel 3×5 (TVC, mărime 6 = 1×)",
-  editorMoveLayer: "Mutare: trage tot stratul activ (de ex. pentru a muta ulterior un text)"
+  editorMoveLayer: "Mutare: trage tot stratul activ (de ex. pentru a muta ulterior un text)",
+  editorColorMapTitle: "Acest BMP nu folosește culorile TVC. Alege o culoare TVC pentru fiecare dintre culorile lui:",
+  editorColorMapHint: "Culoarea cea mai apropiată este preselectată. Culorile sunt ordonate după frecvență.",
+  editorColorMapMore: "Încă {n} culori rare primesc cea mai apropiată culoare TVC.",
+  editorColorMapTooMany: "Acest mod poate afișa {limit} culori simultan, acum sunt alese {used}."
 };
 
 export default ro;

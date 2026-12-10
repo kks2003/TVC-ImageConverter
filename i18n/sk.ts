@@ -273,7 +273,11 @@ const sk: Translation = {
   editorNewBlank: "Nový prázdny obrázok",
   sourceOnGithub: "Zdrojový kód na GitHube",
   editorTextPixelFont: "Pixel 3×5 (TVC, veľkosť 6 = 1×)",
-  editorMoveLayer: "Presun: potiahni celú aktívnu vrstvu (napr. neskôr presunúť nápis)"
+  editorMoveLayer: "Presun: potiahni celú aktívnu vrstvu (napr. neskôr presunúť nápis)",
+  editorColorMapTitle: "Tento BMP nepoužíva farby TVC. Vyber farbu TVC pre každú z jeho farieb:",
+  editorColorMapHint: "Predvolene je vybraná najbližšia farba. Farby sú zoradené podľa početnosti.",
+  editorColorMapMore: "Ďalších {n} zriedkavých farieb dostane najbližšiu farbu TVC.",
+  editorColorMapTooMany: "V tomto režime môžu byť naraz {limit} farby, teraz je vybraných {used}."
 };
 
 export default sk;

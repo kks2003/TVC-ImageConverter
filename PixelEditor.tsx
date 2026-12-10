@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { EMPTY_PIXEL, Layer, LayerSnapshot, compositeLayers, mergeDown, newEmptyLayer, restoreLayers, snapshotLayers } from './services/editorLayers';
 import { rasterizeText, TextFont } from './services/textRaster';
-import { decodeTVCBmp, decodeTVCBmpAs, guessBmpLayout, readBmpInfo, decodeTVCBin, BIN_SIZES, BIN_PIXELS_PER_BYTE, binByteSize, DecodedTVCImage, TVCEditorMode } from './services/bmpEncoder';
+import { decodeTVCBmp, decodeTVCBmpAs, guessBmpLayout, readBmpInfo, bmpColorStats, usesOnlyTvcColors, nearestIndexForRgb, decodeTVCBin, BIN_SIZES, BIN_PIXELS_PER_BYTE, binByteSize, DecodedTVCImage, TVCEditorMode } from './services/bmpEncoder';
 import { guessBinLayout, sizeForMode } from './services/binGuess';
 import { decompressZX7 } from './services/zx7';
 
@@ -72,6 +72,11 @@ export interface PixelEditorLabels {
   binExtra?: string;
   binMissing?: string;
   bmpPickerTitle?: string;
+  colorMapTitle?: string;
+  colorMapHint?: string;
+  colorMapMore?: string;
+  colorMapTooMany?: string;
+  colorNames?: string[];
   mode16?: string;
   mode4?: string;
   mode2?: string;
@@ -1015,8 +1020,36 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
   const [bmpPicker, setBmpPicker] = useState<{ buffer: ArrayBuffer; selected: TVCEditorMode; doubled: boolean } | null>(null);
   const confirmBmpPicker = () => {
     if (!bmpPicker) return;
-    const d = decodeTVCBmpAs(bmpPicker.buffer, palette, bmpPicker.selected, bmpPicker.doubled);
     setBmpPicker(null);
+    continueBmp(bmpPicker.buffer, bmpPicker.selected, bmpPicker.doubled);
+  };
+
+  // A 24-bit BMP not saved with TVC colours: ask which TVC colour each of its
+  // colours should become (nearest pre-selected). Otherwise load it directly.
+  const COLOR_MAP_ROWS = 64;
+  const [colorMapDlg, setColorMapDlg] = useState<{
+    buffer: ArrayBuffer; mode: TVCEditorMode; doubled: boolean;
+    colors: { rgb: number; count: number; idx: number }[]; more: number; total: number;
+  } | null>(null);
+  const continueBmp = (buffer: ArrayBuffer, m: TVCEditorMode, doubled: boolean, preDecoded?: DecodedTVCImage) => {
+    const stats = readBmpInfo(buffer)?.bpp === 24 ? bmpColorStats(buffer) : null;
+    if (stats && !usesOnlyTvcColors(stats, palette)) {
+      const total = stats.reduce((a, c) => a + c.count, 0);
+      setColorMapDlg({
+        buffer, mode: m, doubled, total,
+        colors: stats.slice(0, COLOR_MAP_ROWS).map((c) => ({ ...c, idx: nearestIndexForRgb(c.rgb, palette) })),
+        more: Math.max(0, stats.length - COLOR_MAP_ROWS),
+      });
+      return;
+    }
+    const d = preDecoded ?? decodeTVCBmpAs(buffer, palette, m, doubled);
+    if (d) onImageLoaded(d); else alert(l.openError || 'Could not read the file.');
+  };
+  const confirmColorMap = () => {
+    if (!colorMapDlg) return;
+    const map = new Map(colorMapDlg.colors.map((c) => [c.rgb, c.idx] as [number, number]));
+    const d = decodeTVCBmpAs(colorMapDlg.buffer, palette, colorMapDlg.mode, colorMapDlg.doubled, map);
+    setColorMapDlg(null);
     if (d) onImageLoaded(d); else alert(l.openError || 'Could not read the file.');
   };
   const openBinPicker = (buffer: ArrayBuffer, fileName: string) => {
@@ -1042,14 +1075,18 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
         // inherently ambiguous between "tvc-16, pre-doubled" and "tvc-4,
         // native" - trust the session you're already in.
         const decoded = decodeTVCBmp(buffer, palette, mode);
-        if (decoded) { onImageLoaded(decoded); return; }
+        if (decoded) {
+          // Same layout, but let the user map colours if they aren't TVC ones.
+          const info = readBmpInfo(buffer);
+          continueBmp(buffer, decoded.mode, decoded.mode === 'tvc-16' && !!info && info.width === decoded.width * 2, decoded);
+          return;
+        }
         // Any other size (e.g. a cropped logo): the size is in the header;
         // the mode comes from the file name, or is asked with a best guess.
         const guess = guessBmpLayout(buffer, file.name, palette, mode);
         if (guess) {
           if (guess.certain) {
-            const d = decodeTVCBmpAs(buffer, palette, guess.mode, guess.doubled);
-            if (d) { onImageLoaded(d); return; }
+            if (readBmpInfo(buffer)) { continueBmp(buffer, guess.mode, guess.doubled); return; }
           } else {
             setBmpPicker({ buffer, selected: guess.mode, doubled: guess.doubled });
             return;
@@ -1660,6 +1697,56 @@ const PixelEditor: React.FC<PixelEditorProps> = ({
           </div>
         </div>
       </div>
+
+      {colorMapDlg && (() => {
+        const dlg = colorMapDlg;
+        const withTransparent = dlg.mode === 'tvc-16' || dlg.mode === 'tvc256k';
+        const choices = [...palette.map((_, i) => i), ...(withTransparent ? [TRANSPARENT_INDEX] : [])];
+        const limit = dlg.mode === 'tvc-4' ? 4 : dlg.mode === 'tvc-2' ? 2 : 0;
+        const used = new Set(dlg.colors.map((c) => c.idx)).size;
+        const hex = (rgb: number) => '#' + rgb.toString(16).padStart(6, '0').toUpperCase();
+        const swatchStyle = (i: number) => i === TRANSPARENT_INDEX
+          ? { background: 'repeating-conic-gradient(#ff00aa 0% 25%, #1e1e1e 0% 50%) 0 / 6px 6px' }
+          : { backgroundColor: palette[i] };
+        return (
+          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" data-testid="color-map">
+            <div className="bg-slate-900 border border-slate-700 rounded-xl p-5 w-full max-w-xl shadow-2xl flex flex-col max-h-[90vh]">
+              <p className="text-sm text-slate-200 font-medium">{l.colorMapTitle || "This BMP doesn't use the TVC colours. Choose a TVC colour for each of its colours:"}</p>
+              <p className="text-xs text-slate-500 mt-1 mb-3">{l.colorMapHint || 'The nearest colour is pre-selected. Colours are listed by how many pixels use them.'}</p>
+              <div className="overflow-y-auto pr-1 flex flex-col gap-1.5">
+                {dlg.colors.map((c, ci) => (
+                  <div key={c.rgb} className="flex items-center gap-2" data-color-row={hex(c.rgb)}>
+                    <div className="w-7 h-7 rounded border border-white/30 shrink-0" style={{ backgroundColor: hex(c.rgb) }} title={hex(c.rgb)} />
+                    <div className="w-20 shrink-0 leading-tight">
+                      <div className="text-[11px] font-mono text-slate-300">{hex(c.rgb)}</div>
+                      <div className="text-[10px] text-slate-500">{((c.count / dlg.total) * 100).toFixed(c.count / dlg.total < 0.01 ? 2 : 1)}%</div>
+                    </div>
+                    <span className="text-slate-600">→</span>
+                    <div className="flex flex-wrap gap-0.5">
+                      {choices.map((i) => (
+                        <button
+                          key={i}
+                          data-choice={i}
+                          onClick={() => setColorMapDlg((d) => d && { ...d, colors: d.colors.map((x, xi) => xi === ci ? { ...x, idx: i } : x) })}
+                          title={i === TRANSPARENT_INDEX ? (l.transparent || 'Transparent') : (l.colorNames?.[i] || palette[i])}
+                          className={`w-5 h-5 rounded-sm ${c.idx === i ? 'ring-2 ring-blue-400 ring-offset-1 ring-offset-slate-900' : 'border border-black/40'}`}
+                          style={swatchStyle(i)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {dlg.more > 0 && <p className="text-xs text-slate-500 mt-2">{(l.colorMapMore || '{n} more rarely used colours get the nearest TVC colour.').replace('{n}', String(dlg.more))}</p>}
+              {limit > 0 && used > limit && <p className="text-xs text-amber-400 mt-2" data-testid="color-map-warning">{(l.colorMapTooMany || 'This mode can show {limit} colours at once, {used} are chosen now.').replace('{limit}', String(limit)).replace('{used}', String(used))}</p>}
+              <div className="flex justify-end gap-2 mt-4">
+                <button onClick={() => setColorMapDlg(null)} className="px-3 py-1.5 text-xs rounded bg-slate-800 hover:bg-slate-700 text-slate-200">{l.cancel || 'Cancel'}</button>
+                <button onClick={confirmColorMap} className="px-3 py-1.5 text-xs rounded bg-blue-600 hover:bg-blue-500 text-white">{l.load || 'Load'}</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {bmpPicker && (() => {
         const info = readBmpInfo(bmpPicker.buffer)!;

@@ -272,4 +272,8 @@ export interface Translation {
   sourceOnGithub: string;
   editorTextPixelFont: string;
   editorMoveLayer: string;
+  editorColorMapTitle: string;
+  editorColorMapHint: string;
+  editorColorMapMore: string;
+  editorColorMapTooMany: string;
 }

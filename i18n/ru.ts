@@ -273,7 +273,11 @@ const ru: Translation = {
   editorNewBlank: "Новое пустое изображение",
   sourceOnGithub: "Исходный код на GitHub",
   editorTextPixelFont: "Пиксельный 3×5 (TVC, размер 6 = 1×)",
-  editorMoveLayer: "Перемещение: перетащить весь активный слой (напр. переставить надпись позже)"
+  editorMoveLayer: "Перемещение: перетащить весь активный слой (напр. переставить надпись позже)",
+  editorColorMapTitle: "Этот BMP не использует цвета TVC. Выберите цвет TVC для каждого из его цветов:",
+  editorColorMapHint: "По умолчанию выбран ближайший цвет. Цвета упорядочены по частоте.",
+  editorColorMapMore: "Ещё {n} редких цветов получат ближайший цвет TVC.",
+  editorColorMapTooMany: "В этом режиме одновременно может быть {limit} цвета, сейчас выбрано {used}."
 };
 
 export default ru;

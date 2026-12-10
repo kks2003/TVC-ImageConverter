@@ -1,6 +1,5 @@
 import React from 'react';
-import { Languages, ChevronDown, HelpCircle } from 'lucide-react';
-import Button from './Button';
+import { Languages, ChevronDown, HelpCircle, FilePlus } from 'lucide-react';
 import type { Language, Translation } from '../i18n';
 
 interface AppHeaderProps {
@@ -15,15 +14,26 @@ interface AppHeaderProps {
 const AppHeader: React.FC<AppHeaderProps> = ({ t, lang, onLangChange, onShowManual, showNewButton, onNew }) => (
   <header className="border-b border-slate-800/60 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50">
     <div className="max-w-7xl mx-auto px-4 h-11 flex items-center justify-between">
-      <div className="flex items-center space-x-2">
-        <div className="w-8 h-6 bg-blue-600 rounded flex items-center justify-center font-bold text-sm mono italic shadow-md shadow-blue-500/20">
+      <div className="flex items-center space-x-2 min-w-0">
+        <div className="w-8 h-6 shrink-0 bg-blue-600 rounded flex items-center justify-center font-bold text-sm mono italic shadow-md shadow-blue-500/20">
           TVC
         </div>
-        <h1 className="text-sm md:text-base font-bold tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
+        <h1 className="truncate min-w-0 text-sm md:text-base font-bold tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
           {t.headerTitle} <span className="text-[10px] font-mono text-blue-500/80 ml-1">V{__APP_VERSION__}</span>
         </h1>
+        {showNewButton && (
+          <button
+            onClick={onNew}
+            title={t.ttNew}
+            data-testid="new-image"
+            className="ml-3 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-md shadow-blue-900/30 transition-colors"
+          >
+            <FilePlus size={16} />
+            {t.new}
+          </button>
+        )}
       </div>
-      <div className="flex items-center space-x-3">
+      <div className="flex items-center space-x-3 shrink-0 ml-2">
         <div className="relative flex items-center bg-slate-900 border border-slate-700/70 rounded-lg px-2 py-1 text-slate-200 hover:text-white transition-colors focus-within:ring-2 focus-within:ring-blue-500/50 focus-within:border-blue-500/50 shadow-sm">
           <Languages size={14} className="text-blue-400 mr-1.5 flex-shrink-0" />
           <select
@@ -51,11 +61,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({ t, lang, onLangChange, onShowManu
         >
           <HelpCircle size={16} />
         </button>
-        {showNewButton && (
-          <Button onClick={onNew} variant="ghost" className="text-xs py-1 px-2.5" title={t.ttNew}>
-            {t.new}
-          </Button>
-        )}
+
       </div>
     </div>
   </header>

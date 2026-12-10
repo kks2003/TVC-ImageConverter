@@ -219,3 +219,6 @@ A kezdőoldalon a képfeltöltő alatt külön **Pixel Szerkesztő** kártya tal
 
 ### 5.12. Szöveg: előnézet, saját réteg, mozgatás
 A szöveg eszköznél a felirat halványan követi az egeret, így lerakás előtt látszik a helye. Minden felirat automatikusan új rétegre kerül, a réteg neve maga a szöveg. Lerakás után a feliratra kattintva húzható, a nyilakkal léptethető; Enter vagy egy máshova kattintás véglegesíti, az Esc törli (a rétegével együtt). Utólag a **Mozgatás** eszközzel az aktív réteg teljes tartalma arrébb húzható, így egy felirat bármikor áthelyezhető. A konverter régiófestésénél egy halvány kör mutatja az ecset helyét és méretét.
+
+### 5.13. Nem TVC színű BMP megnyitása
+Ha a szerkesztőben megnyitott 24 bites BMP nem pontosan a TVC színeit használja (pl. más programban rajzolt kép), egy ablak jelenik meg a BMP színeivel, gyakoriság szerint sorba rendezve. Mindegyik mellett kiválasztható, melyik TVC szín legyen belőle; alapból a legközelebbi van kijelölve, 16 színben és TVC256k-ban az átlátszó is választható. 4 és 2 színű módban figyelmeztet, ha a módban megengedettnél több színt választasz. A konverterben a kész kép után az **Új kép** gomb a fejlécben, a cím mellett található.

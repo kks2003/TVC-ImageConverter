@@ -273,7 +273,11 @@ const de: Translation = {
   editorNewBlank: "Neues leeres Bild",
   sourceOnGithub: "Quellcode auf GitHub",
   editorTextPixelFont: "Pixel 3×5 (TVC, Größe 6 = 1×)",
-  editorMoveLayer: "Verschieben: die ganze aktive Ebene ziehen (z. B. eine Beschriftung später versetzen)"
+  editorMoveLayer: "Verschieben: die ganze aktive Ebene ziehen (z. B. eine Beschriftung später versetzen)",
+  editorColorMapTitle: "Dieses BMP verwendet nicht die TVC-Farben. Wähle für jede seiner Farben eine TVC-Farbe:",
+  editorColorMapHint: "Die nächstliegende Farbe ist vorausgewählt. Die Farben sind nach Häufigkeit sortiert.",
+  editorColorMapMore: "{n} weitere seltene Farben bekommen die nächstliegende TVC-Farbe.",
+  editorColorMapTooMany: "Dieser Modus kann {limit} Farben gleichzeitig zeigen, jetzt sind {used} gewählt."
 };
 
 export default de;

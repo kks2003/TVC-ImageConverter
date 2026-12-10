@@ -274,7 +274,11 @@ const hu: Translation = {
   editorNewBlank: "Új üres kép",
   sourceOnGithub: "Forráskód a GitHubon",
   editorTextPixelFont: "Pixel 3×5 (TVC, méret 6 = 1×)",
-  editorMoveLayer: "Mozgatás: az aktív réteg teljes tartalmának húzása (pl. egy felirat utólagos áthelyezése)"
+  editorMoveLayer: "Mozgatás: az aktív réteg teljes tartalmának húzása (pl. egy felirat utólagos áthelyezése)",
+  editorColorMapTitle: "Ez a BMP nem a TVC színeivel készült. Válaszd ki, melyik TVC szín legyen az egyes színeiből:",
+  editorColorMapHint: "Alapból a legközelebbi szín van kiválasztva. A színek gyakoriság szerint vannak sorrendben.",
+  editorColorMapMore: "További {n} ritka szín a legközelebbi TVC színt kapja.",
+  editorColorMapTooMany: "Ebben a módban egyszerre {limit} szín lehet, most {used} van kiválasztva."
 };
 
 export default hu;

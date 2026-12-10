@@ -209,3 +209,6 @@ Below the image upload area on the start page there is a separate **Pixel Editor
 
 ### 5.12. Text: preview, own layer, moving
 With the text tool the caption follows the mouse as a ghost, so you see where it will land. Every text is placed on a new layer named after the text. After placing, press on the text to drag it, or nudge it with the arrow keys; Enter or a click elsewhere commits it, Esc removes it (with its layer). Later, the **Move** tool drags the whole active layer, so a caption can be repositioned at any time. In the converter's region painting a faint circle shows the brush position and size.
+
+### 5.13. Opening a BMP that doesn't use TVC colours
+If a 24-bit BMP opened in the editor doesn't use exactly the TVC colours (e.g. an image drawn in another program), a dialog lists its colours by frequency. For each one you choose which TVC colour it becomes; the nearest is pre-selected, and in 16 colours and TVC256k transparent is offered too. In 4- and 2-colour modes it warns when more colours are chosen than the mode allows. In the converter, the **New image** button now sits in the header next to the title.

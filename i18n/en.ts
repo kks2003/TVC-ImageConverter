@@ -272,7 +272,11 @@ const en: Translation = {
   editorNewBlank: "New blank image",
   sourceOnGithub: "Source code on GitHub",
   editorTextPixelFont: "Pixel 3×5 (TVC, size 6 = 1×)",
-  editorMoveLayer: "Move: drag the whole active layer (e.g. reposition a caption later)"
+  editorMoveLayer: "Move: drag the whole active layer (e.g. reposition a caption later)",
+  editorColorMapTitle: "This BMP doesn't use the TVC colours. Choose a TVC colour for each of its colours:",
+  editorColorMapHint: "The nearest colour is pre-selected. Colours are listed by how many pixels use them.",
+  editorColorMapMore: "{n} more rarely used colours get the nearest TVC colour.",
+  editorColorMapTooMany: "This mode can show {limit} colours at once, {used} are chosen now."
 };
 
 export default en;

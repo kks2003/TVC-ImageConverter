@@ -59,3 +59,21 @@ describe('BMP of any size', () => {
     expect(guessBmpLayout(k, 'x.bmp', FIXED_PALETTE, 'tvc-16')).toEqual({ mode: 'tvc256k', doubled: false, certain: true });
   });
 });
+
+import { bmpColorStats, usesOnlyTvcColors, nearestIndexForRgb } from '../services/bmpEncoder';
+
+describe('BMP colour mapping', () => {
+  const rgba = (cols: number[][]) => new Uint8ClampedArray(cols.flatMap((c) => [...c, 255]));
+  it('counts colours, detects non-TVC colours and applies a mapping', async () => {
+    // 4x1: two pixels of an off-palette orange, one TVC red, one TVC white
+    const buf = await encodeBMP(4, 1, rgba([[250, 130, 20], [250, 130, 20], [255, 0, 0], [255, 255, 255]]), 1).arrayBuffer();
+    const stats = bmpColorStats(buf)!;
+    expect(stats[0]).toEqual({ rgb: 0xfa8214, count: 2 });
+    expect(usesOnlyTvcColors(stats, FIXED_PALETTE)).toBe(false);
+    expect(usesOnlyTvcColors(stats.slice(1), FIXED_PALETTE)).toBe(true);
+    const map = new Map([[0xfa8214, 13]]); // orange -> yellow
+    const d = decodeTVCBmpAs(buf, FIXED_PALETTE, 'tvc-16', false, map)!;
+    expect(Array.from(d.indices)).toEqual([13, 13, 5, 14]);
+    expect(nearestIndexForRgb(0x020202, FIXED_PALETTE)).toBe(15);
+  });
+});
